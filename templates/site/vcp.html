@@ -1,0 +1,112 @@
+{% extends "site/_base.html" %}
+{% block title %}Candidatos VCP{% endblock %}
+{% block description %}Screening de patrones de contracción de volatilidad (VCP, Mark Minervini) en acciones de EE. UU. y Europa: Trend Template, contracciones, pivote y stop.{% endblock %}
+{% block content %}
+{% set v = vcp %}{% set prm = v.params if v else {} %}
+<div class="page-head">
+  <div class="eyebrow">Renta variable · EE. UU. y Europa</div>
+  <h1>Candidatos VCP</h1>
+  <div class="updated">
+    {% if v %}
+    <span>Screening <b>{{ v.generated_at[:10] }}</b></span>
+    {% for m, d in v.data_dates.items() %}<span>{{ m }}: datos a <b>{{ d }}</b></span>{% endfor %}
+    <span>{{ v.universe_size }} acciones</span>
+    {% endif %}
+  </div>
+  <nav class="small" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap"><a href="#candidatos">1 · Candidatos</a><a href="#vigilancia">2 · En formación y extendidas</a><a href="#resto">3 · Resto del universo</a><a href="#reglas">4 · Reglas</a></nav>
+</div>
+
+{% if not v %}
+<div class="panel"><p class="na" style="margin:0">Aún no hay ningún screening VCP completo. Se genera con <span class="mono">python -m src.main --vcp</span>.</p></div>
+{% else %}
+<div class="panel small" style="display:flex; flex-wrap:wrap; gap:8px">
+  {% for s, n in v.counts.items() %}<span class="pill vcp-{{ s }}">{{ s | vcp_status }} · {{ n }}</span>{% endfor %}
+</div>
+
+<!-- ================= 1. CANDIDATOS ================= -->
+{% set top = v.by_status('ruptura', 'cerca_pivote') %}
+<div class="section-head" id="candidatos"><div><div class="eyebrow">1 · Candidatos</div><h2>En ruptura o cerca del pivote</h2></div><span class="small faint">Ordenados por cercanía al pivote · revisar siempre el gráfico</span></div>
+{% if not top %}
+<div class="panel"><p class="na" style="margin:0">Ninguna acción cumple hoy el Trend Template con un VCP tenso cerca del pivote. Es normal en mercados débiles o justo después de una oleada de rupturas.</p></div>
+{% endif %}
+{% for r in top %}
+<div class="panel trend">
+  <div class="trend-head">
+    <div>
+      <div class="label">{{ r.market }} · {{ r.sector or '—' }} · {{ r.indices | replace(';', ', ') }}</div>
+      <div style="font-size:1.5rem; font-weight:700; line-height:1.2">{{ r.ticker }} <span class="muted" style="font-size:1rem; font-weight:500">{{ r.name }}</span></div>
+    </div>
+    <div style="text-align:right">
+      <div class="state"><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}{% if r.breakout_date %} · {{ r.breakout_date }}{% endif %}</span></div>
+      <div class="small faint mono" style="margin-top:4px">Cierre {{ r.close | num }} ({{ r.last_date }})</div>
+    </div>
+  </div>
+  <div class="checks">
+    <div><div class="label">Pivote</div><div class="v">{{ r.pivot | num }}</div><div class="small faint">cierre {{ '%+.1f' | format(r.pivot_distance_pct) }}%</div></div>
+    <div><div class="label">Stop (mín. última contracción)</div><div class="v">{{ r.stop | num }}</div><div class="small faint">−{{ '%.1f' | format(r.risk_pct) }}% desde el pivote</div></div>
+    <div><div class="label">Contracciones</div><div class="v">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</div><div class="small faint">base de {{ r.base_sessions }} sesiones desde {{ r.base_start }}</div></div>
+    <div><div class="label">Fuerza relativa · volumen</div><div class="v">P{{ '%.0f' | format(r.rs_percentile) }}</div><div class="small faint">vol. 10/50 {{ r.volume_ratio }}{% if r.breakout_volume_ratio %} · ruptura {{ r.breakout_volume_ratio }}× {{ '✓' if r.breakout_volume_ratio >= prm.breakout_volume_ratio else '(poco volumen)' }}{% endif %}</div></div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="border-color:#3987e5"></i>Cierre diario</span>
+    <span><i class="sw" style="border-color:#d95926"></i>SMA{{ prm.sma_short }}</span>
+    <span><i class="sw-band"></i>Contracción (máximo → mínimo)</span>
+    <span><i class="sw" style="border-color:var(--pos); border-top-style:dashed"></i>Pivote</span>
+    <span><i class="sw" style="border-color:var(--neg); border-top-style:dashed"></i>Stop</span>
+  </div>
+  <div class="chart-box">{{ vcp_chart(r, r.ticker ~ ': cierres, contracciones, pivote y stop') }}</div>
+  {% if r.stale_cache %}<p class="small faint" style="margin:6px 0 0">Datos de caché caducada: el proveedor no respondió.</p>{% endif %}
+</div>
+{% endfor %}
+
+<!-- ================= 2. VIGILANCIA ================= -->
+{% set forming = v.by_status('en_formacion') %}{% set extended = v.by_status('extendida') %}
+<div class="section-head" id="vigilancia"><div><div class="eyebrow">2 · Vigilancia</div><h2>En formación y extendidas</h2></div></div>
+<div class="panel" style="padding:0; overflow:hidden">
+  <div class="table-wrap"><table class="data">
+    <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th></tr>
+    {% for r in forming + extended %}
+    <tr>
+      <td><b>{{ r.ticker }}</b> <span class="small muted">{{ r.name }}</span><br><span class="small faint">{{ r.market }}</span></td>
+      <td><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}</span></td>
+      <td class="num mono">{{ r.close | num }}</td><td class="num mono">{{ r.pivot | num }}</td>
+      <td class="num mono {{ r.pivot_distance_pct | sign_class }}">{{ '%+.1f' | format(r.pivot_distance_pct) }}%</td>
+      <td class="num mono">{{ r.stop | num }}</td>
+      <td class="mono small">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</td>
+      <td class="num mono">P{{ '%.0f' | format(r.rs_percentile) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="na">Ninguna.</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="small faint" style="margin:0; padding:10px 14px; border-top:1px solid var(--border)">En formación: VCP válido pero el cierre está más de un {{ prm.near_pivot_pct }}% bajo el pivote. Extendida: ya rompió y está más de un {{ prm.max_extended_pct }}% por encima: comprar ahí empeora mucho la relación entre el stop y la entrada.</p>
+</div>
+
+<!-- ================= 3. RESTO ================= -->
+<div class="section-head" id="resto"><div><div class="eyebrow">3 · Resto del universo</div><h2>Por qué no son candidatas</h2></div></div>
+{% for status, title in [('sin_patron', 'En tendencia, sin VCP válido'), ('fuera_tendencia', 'No superan el Trend Template'), ('iliquida', 'Poco líquidas'), ('sin_datos', 'Sin datos suficientes')] %}
+{% set rows = v.by_status(status) %}
+<details class="panel" style="margin-top:12px"><summary>{{ title }} ({{ rows | length }})</summary>
+  {% if rows %}
+  <div class="table-wrap"><table class="data small">
+    <tr><th>Acción</th><th>Mercado</th><th class="num">FR</th><th>Motivo</th></tr>
+    {% for r in rows %}<tr><td><b>{{ r.ticker }}</b> <span class="muted">{{ r.name }}</span></td><td>{{ r.market }}</td><td class="num mono">{{ ('P%.0f' | format(r.rs_percentile)) if r.rs_percentile is not none else '—' }}</td><td class="muted">{{ r.reasons | join('; ') }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="na">Ninguna.</p>{% endif %}
+</details>
+{% endfor %}
+
+<!-- ================= 4. REGLAS ================= -->
+<div class="section-head" id="reglas"><div><div class="eyebrow">4 · Reglas</div><h2>Cómo funciona</h2></div></div>
+<div class="panel small">
+  <ol style="margin-top:0">
+    <li><b>Trend Template.</b> Cierre por encima de la SMA{{ prm.sma_short }}, que está sobre la SMA{{ prm.sma_mid }}, que está sobre la SMA{{ prm.sma_long }}; la SMA{{ prm.sma_long }} más alta que hace {{ prm.sma_long_slope_days }} sesiones; cierre al menos un {{ prm.min_above_low_pct }}% sobre el mínimo de 52 semanas y a menos de un {{ prm.max_below_high_pct }}% del máximo.</li>
+    <li><b>Fuerza relativa.</b> Rentabilidad ponderada a 3, 6, 9 y 12 meses (el último trimestre pesa el doble), en percentil dentro de su mercado (EE. UU. o Europa): mínimo P{{ prm.rs_min_percentile }}.</li>
+    <li><b>Liquidez.</b> Negociación media de {{ prm.vol_long }} sesiones de al menos {{ '%.0f' | format(prm.min_avg_turnover / 1e6) }} millones al día en su divisa.</li>
+    <li><b>Contracciones.</b> La base empieza en el máximo de las últimas {{ prm.base_max_sessions }} sesiones y dura al menos {{ prm.base_min_sessions }}. Cada contracción va de un máximo de giro al mínimo siguiente; se exigen al menos {{ prm.min_contractions }} seguidas, cada una como mucho un {{ '%.0f' | format(prm.contraction_ratio_max * 100) }}% de la anterior, la primera ≤ {{ prm.max_first_depth_pct }}% y la última ≤ {{ prm.max_last_depth_pct }}%{% if prm.require_volume_dryup %}, con menos volumen en la última que en la primera{% endif %}.</li>
+    <li><b>Pivote y stop.</b> Pivote = máximo de la última contracción (la entrada es un cierre por encima, mejor con volumen ≥ {{ prm.breakout_volume_ratio }}× la media). Stop = mínimo de la última contracción.</li>
+  </ol>
+  <p class="faint" style="margin:6px 0 0">Detectar un VCP con un algoritmo es aproximado: esto es una lista de candidatos para revisar en el gráfico, no una señal de compra. Precios de Yahoo Finance ajustados por dividendos y splits. Documento completo e indicador para TradingView: <a href="https://github.com/jorgecantalejo/investment-agents/blob/main/estrategias/vcp.md" target="_blank" rel="noopener">estrategias/vcp.md</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

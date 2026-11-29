@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 from src.core.errors import ReportError
 from src.models import RunRecord, TrendStrategyResult
 from src.reporting import charts
-from src.reporting.builder import ACTION_LABELS, LEVEL_LABELS, LEVEL_LABELS_F, TERM_LABELS, TREND_STATE_LABELS, build_context
+from src.reporting.builder import ACTION_LABELS, LEVEL_LABELS, LEVEL_LABELS_F, TERM_LABELS, TREND_STATE_LABELS, VCP_STATUS_LABELS, build_context
 
 logger = logging.getLogger(__name__)
 
@@ -62,9 +62,11 @@ def make_env(templates_dir: Path) -> Environment:
         term=lambda v: TERM_LABELS.get(v, v or "—"),
         yesno=lambda v: "insufficient_data" if v is None else ("Sí" if v else "No"),
         trend_state=lambda v: TREND_STATE_LABELS.get(v, v or "—"),
+        vcp_status=lambda v: VCP_STATUS_LABELS.get(v, v or "—"),
     )
     env.globals.update(gauge=charts.gauge, sparkline=charts.sparkline, score_ring=charts.score_ring, fg_label=charts.fear_greed_label,
-                       trend_chart=charts.trend_chart, r_bars=charts.r_bars, regime_chart=charts.regime_chart)
+                       trend_chart=charts.trend_chart, r_bars=charts.r_bars, regime_chart=charts.regime_chart,
+                       vcp_chart=charts.vcp_chart)
     return env
 
 

@@ -433,6 +433,75 @@ class SearchUsage(BaseModel):
     disabled_reason: str | None = None
 
 
+VcpStatus = Literal["ruptura", "cerca_pivote", "en_formacion", "extendida", "sin_patron", "fuera_tendencia", "iliquida", "sin_datos"]
+
+
+class VcpContraction(BaseModel):
+    start: str = Field(description="Sesión del máximo de giro donde empieza")
+    end: str = Field(description="Sesión del mínimo")
+    high: float
+    low: float
+    depth_pct: float
+
+
+class VcpChart(BaseModel):
+    """Últimas sesiones de un candidato: cierres, máximos y mínimos diarios y SMA50."""
+
+    dates: list[str] = Field(default_factory=list)
+    close: list[float] = Field(default_factory=list)
+    high: list[float] = Field(default_factory=list)
+    low: list[float] = Field(default_factory=list)
+    sma_short: list[float | None] = Field(default_factory=list)
+
+
+class VcpCandidate(BaseModel):
+    """Una fila del screening: cada acción del universo aparece, también las que fallan o no tienen datos."""
+
+    ticker: str
+    name: str = ""
+    market: str = ""
+    sector: str = ""
+    indices: str = ""
+    status: VcpStatus
+    reasons: list[str] = Field(default_factory=list, description="Por qué no es candidata, o detalle del estado")
+    last_date: str | None = None
+    close: float | None = None
+    rs_percentile: float | None = Field(None, description="Percentil de fuerza relativa (0-100) dentro de su mercado")
+    above_low_pct: float | None = None
+    below_high_pct: float | None = None
+    avg_turnover_m: float | None = Field(None, description="Negociación media diaria en millones de la divisa local")
+    volume_ratio: float | None = Field(None, description="Volumen medio corto / largo (< 1 = volumen seco)")
+    contractions: list[VcpContraction] = Field(default_factory=list)
+    base_start: str | None = None
+    base_sessions: int | None = None
+    pivot: float | None = None
+    stop: float | None = Field(None, description="Mínimo de la última contracción")
+    risk_pct: float | None = Field(None, description="Distancia del pivote al stop (%)")
+    pivot_distance_pct: float | None = Field(None, description="Cierre frente al pivote (%), negativo = por debajo")
+    volume_dryup: bool | None = None
+    breakout_date: str | None = None
+    breakout_volume_ratio: float | None = None
+    stale_cache: bool = False
+    chart: VcpChart | None = None
+
+
+class VcpScreenResult(BaseModel):
+    name: str
+    generated_at: str
+    universe: str
+    universe_size: int = 0
+    provider: str = ""
+    period: str = ""
+    data_dates: dict[str, str] = Field(default_factory=dict, description="Última sesión con datos de cada mercado")
+    counts: dict[str, int] = Field(default_factory=dict)
+    rows: list[VcpCandidate] = Field(default_factory=list)
+    params: dict[str, Any] = Field(default_factory=dict)
+    error: str | None = None
+
+    def by_status(self, *statuses: str) -> list[VcpCandidate]:
+        return [r for r in self.rows if r.status in statuses]
+
+
 class RunRecord(BaseModel):
     """Registro completo de una ejecución. Se guarda en JSON y permite regenerar el informe."""
 

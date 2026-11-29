@@ -139,6 +139,14 @@
 </a>
 {% endif %}
 
+{% if vcp %}{% set top = vcp.by_status('ruptura', 'cerca_pivote') %}
+<a class="panel strategy-tile" href="vcp.html" style="margin-top:12px; color:var(--text)">
+  <div><div class="label">Acciones · patrones VCP</div><div class="state"><span class="pill {{ 'vcp-cerca_pivote' if top else 'vcp-sin_patron' }}">{{ top | length }} candidato{{ '' if top | length == 1 else 's' }}</span></div></div>
+  <div class="small muted" style="flex:1; min-width:220px">{{ vcp.counts.get('ruptura', 0) }} en ruptura y {{ vcp.counts.get('cerca_pivote', 0) }} cerca del pivote entre {{ vcp.universe_size }} acciones de EE. UU. y Europa{% if top %}: {{ top[:6] | map(attribute='ticker') | join(', ') }}{{ '…' if top | length > 6 else '' }}{% endif %}. Screening del {{ vcp.generated_at[:10] }}.</div>
+  <span class="tile-link">Ver candidatos →</span>
+</a>
+{% endif %}
+
 <div class="section-head" id="eventos"><div><div class="eyebrow">Calendario</div><h2>Próximos eventos relevantes</h2></div></div>
 <div class="panel">
   {% if macro and macro.upcoming_events %}

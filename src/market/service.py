@@ -121,6 +121,34 @@ class MarketDataService:
         logger.info("%s de %s descargado (%d sesiones)", kind.upper(), ticker, len(ohlc))
         return OhlcResult(ohlc)
 
+    def get_ohlcv_many(self, tickers: list[str], period: str) -> tuple[dict[str, OhlcResult], dict[str, str]]:
+        """Velas con volumen de muchos tickers: caché por ticker (la misma clave que `get_ohlcv`) y el resto por lotes.
+
+        Devuelve (resultado por ticker, error por ticker). Si un ticker falla y tiene caché caducada, la usa y lo marca.
+        """
+        if not hasattr(self.prices, "get_ohlcv_many"):
+            raise MarketDataError(f"El proveedor {self.prices.name} no ofrece descargas por lotes")
+        key = lambda t: f"ohlcv:{self.prices.name}:{t}:{period}"  # noqa: E731
+        results: dict[str, OhlcResult] = {}
+        for ticker in tickers:
+            cached = self.price_cache.get(key(ticker))
+            if cached:
+                results[ticker] = OhlcResult(_frame_from_json(cached))
+        missing = [t for t in tickers if t not in results]
+        errors: dict[str, str] = {}
+        if missing:
+            logger.info("Descargando velas de %d tickers (%d desde caché)", len(missing), len(results))
+            frames, errors = self.prices.get_ohlcv_many(missing, period)
+            for ticker, frame in frames.items():
+                self.price_cache.set(key(ticker), _frame_to_json(frame))
+                results[ticker] = OhlcResult(frame)
+            for ticker in list(errors):
+                stale = self.price_cache.get(key(ticker), allow_stale=True)
+                if stale:
+                    results[ticker] = OhlcResult(_frame_from_json(stale), from_stale_cache=True)
+                    logger.warning("Sin datos nuevos para %s: usando caché caducada (%s)", ticker, errors.pop(ticker))
+        return results, errors
+
     def get_close_in_currency(self, ticker: str, ticker_ccy: str, target_ccy: str) -> PriceResult:
         """Cierres convertidos a `target_ccy` usando el cruce de Yahoo `{target}{ticker_ccy}=X`."""
         base = self.get_close(ticker)

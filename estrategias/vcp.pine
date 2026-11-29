@@ -1,0 +1,253 @@
+//@version=5
+// VCP (Mark Minervini): Trend Template, contracciones de la base, pivote, stop y ruptura reciente.
+// Mismas reglas que src/quant/vcp.py (documento: estrategias/vcp.md). Usar sobre el gráfico DIARIO de una acción.
+// Diferencias conocidas con Python: sin fuerza relativa (necesita todo el universo) ni filtro de liquidez, y TradingView
+// usa precios sin ajustar por dividendos.
+indicator("VCP · Minervini", shorttitle="VCP", overlay=true, max_bars_back=500, max_boxes_count=50, max_lines_count=50, max_labels_count=100)
+
+// ---------- Parámetros (iguales que vcp_screen en config.yaml) ----------
+smaShortLen = input.int(50, "SMA corta", minval=5)
+smaMidLen   = input.int(150, "SMA media", minval=10)
+smaLongLen  = input.int(200, "SMA larga", minval=20)
+slopeDays   = input.int(22, "SMA larga más alta que hace N sesiones", minval=1)
+minAbove    = input.float(30.0, "Cierre sobre el mínimo de 52 semanas (%)")
+maxBelow    = input.float(25.0, "Cierre bajo el máximo de 52 semanas, como mucho (%)")
+k           = input.int(5, "Máximo/mínimo de giro: sesiones a cada lado", minval=2)
+baseMin     = input.int(20, "Base: sesiones mínimas", minval=5)
+baseMax     = input.int(130, "Base: sesiones máximas", minval=20, maxval=400)
+minC        = input.int(2, "Contracciones mínimas", minval=2)
+maxC        = input.int(6, "Contracciones máximas", minval=2)
+minDepth    = input.float(2.0, "Retroceso mínimo de una contracción (%)")
+ratioMax    = input.float(0.9, "Cada contracción, como mucho este múltiplo de la anterior", minval=0.1, maxval=1)
+maxFirst    = input.float(35.0, "Primera contracción, como mucho (%)")
+maxLast     = input.float(10.0, "Última contracción, como mucho (%)")
+needDry     = input.bool(true, "Exigir volumen seco (última contracción < primera)")
+nearPct     = input.float(5.0, "Cerca del pivote: cierre como mucho este % por debajo")
+extPct      = input.float(5.0, "Extendida: cierre más de este % sobre el pivote")
+lookback    = input.int(5, "Rupturas: sesiones hacia atrás", minval=1)
+brkVol      = input.float(1.4, "Ruptura con volumen: múltiplo de la media de 50")
+
+if not timeframe.isdaily
+    runtime.error("Este indicador está pensado para el gráfico DIARIO")
+
+// ---------- Trend Template (sin fuerza relativa) ----------
+smaS = ta.sma(close, smaShortLen)
+smaM = ta.sma(close, smaMidLen)
+smaL = ta.sma(close, smaLongLen)
+low52 = ta.lowest(low, 252)
+high52 = ta.highest(high, 252)
+tt = close > smaS and smaS > smaM and smaM > smaL and smaL > smaL[slopeDays] and close >= low52 * (1 + minAbove / 100) and close >= high52 * (1 - maxBelow / 100)
+avgVol = ta.sma(volume, 50)[1]
+
+plot(smaS, "SMA corta", color=color.new(#d95926, 0), linewidth=2)
+plot(smaM, "SMA media", color=color.new(#9a7bd8, 0))
+plot(smaL, "SMA larga", color=color.new(#5b5f6b, 0))
+bgcolor(tt ? color.new(color.green, 93) : na, title="Trend Template")
+
+// ---------- VCP con la base terminando `e` sesiones atrás ----------
+// Índices cronológicos dentro de la base: 0 = máximo de la base (hace `s` sesiones), m - 1 = hace `e` sesiones.
+f_pattern(int e) =>
+    int s = e + baseMax - 1
+    float best = na
+    for j = e + baseMax - 1 to e
+        if not na(high[j]) and (na(best) or high[j] > best)
+            best := high[j]
+            s := j
+    int m = s - e + 1
+    bool ok = false
+    string why = ""
+    float pivot = na
+    float stop = na
+    cStart = array.new_int(0)
+    cLow = array.new_int(0)
+    cDepth = array.new_float(0)
+    if na(best) or m < baseMin
+        why := "sin base: el máximo es de hace " + str.tostring(m) + " sesiones"
+    else
+        // Máximos y mínimos de giro alternos (si salen dos del mismo tipo seguidos, el más extremo)
+        swI = array.new_int(0)
+        swK = array.new_int(0)
+        if m - k - 1 >= k
+            for i = k to m - k - 1
+                int a = s - i
+                bool isH = true
+                bool isL = true
+                for t = -k to k
+                    if high[a - t] > high[a]
+                        isH := false
+                    if low[a - t] < low[a]
+                        isL := false
+                if isH
+                    int nH = array.size(swI)
+                    if nH > 0 and array.get(swK, nH - 1) == 1
+                        if high[a] > high[s - array.get(swI, nH - 1)]
+                            array.set(swI, nH - 1, i)
+                    else
+                        array.push(swI, i)
+                        array.push(swK, 1)
+                if isL
+                    int nL = array.size(swI)
+                    if nL > 0 and array.get(swK, nL - 1) == -1
+                        if low[a] < low[s - array.get(swI, nL - 1)]
+                            array.set(swI, nL - 1, i)
+                    else
+                        array.push(swI, i)
+                        array.push(swK, -1)
+        highs = array.from(0)
+        if array.size(swI) > 0
+            for q = 0 to array.size(swI) - 1
+                if array.get(swK, q) == 1 and array.get(swI, q) > 0
+                    array.push(highs, array.get(swI, q))
+        // Pares máximo → mínimo; los de menos de minDepth se funden con el siguiente
+        mH = array.new_int(0)
+        mL = array.new_int(0)
+        mE = array.new_int(0)
+        for q = 0 to array.size(highs) - 1
+            int h = array.get(highs, q)
+            int en = q + 1 < array.size(highs) ? array.get(highs, q + 1) : m
+            if en - h >= 2
+                int lo = h + 1
+                for i = h + 1 to en - 1
+                    if low[s - i] < low[s - lo]
+                        lo := i
+                int nm = array.size(mH)
+                if nm > 0 and (1 - low[s - array.get(mL, nm - 1)] / high[s - array.get(mH, nm - 1)]) * 100 < minDepth
+                    if low[s - lo] < low[s - array.get(mL, nm - 1)]
+                        array.set(mL, nm - 1, lo)
+                    array.set(mE, nm - 1, en)
+                else
+                    array.push(mH, h)
+                    array.push(mL, lo)
+                    array.push(mE, en)
+        cVol = array.new_float(0)
+        if array.size(mH) > 0
+            for q = 0 to array.size(mH) - 1
+                int h = array.get(mH, q)
+                int lo = array.get(mL, q)
+                float d = (1 - low[s - lo] / high[s - h]) * 100
+                if d >= minDepth
+                    float v = 0.0
+                    for i = h to lo
+                        v += volume[s - i]
+                    array.push(cStart, h)
+                    array.push(cLow, lo)
+                    array.push(cDepth, d)
+                    array.push(cVol, v / (lo - h + 1))
+        int nC = array.size(cDepth)
+        if nC < minC
+            why := str.tostring(nC) + " contracción(es) en la base"
+        else
+            int n = nC
+            int t0 = n - 1
+            for j = n - 2 to 0
+                if array.get(cDepth, t0) > array.get(cDepth, j) * ratioMax
+                    break
+                t0 := j
+            t0 := math.max(t0, n - maxC)
+            if n - t0 < minC
+                why := "las contracciones no se estrechan"
+            else if array.get(cDepth, t0) > maxFirst
+                why := "primera contracción demasiado profunda"
+            else if array.get(cDepth, n - 1) > maxLast
+                why := "última contracción del " + str.tostring(array.get(cDepth, n - 1), "#") + "%: aún no está tensa"
+            else if needDry and array.get(cVol, n - 1) >= array.get(cVol, t0)
+                why := "el volumen no se seca"
+            else
+                ok := true
+                pivot := high[s - array.get(cStart, n - 1)]
+                for i = array.get(cStart, n - 1) to m - 1
+                    pivot := math.max(pivot, high[s - i])
+                stop := low[s - array.get(cLow, n - 1)]
+                // solo el tramo válido
+                if t0 > 0
+                    for j = 1 to t0
+                        array.shift(cStart)
+                        array.shift(cLow)
+                        array.shift(cDepth)
+    [ok, why, pivot, stop, s, cStart, cLow, cDepth]
+
+// ---------- Estado en la última vela ----------
+var drawings_b = array.new_box(0)
+var drawings_l = array.new_line(0)
+var drawings_t = array.new_label(0)
+var table info = table.new(position.top_right, 2, 6, bgcolor=color.new(color.black, 85), border_width=1)
+
+if barstate.islast
+    for b in drawings_b
+        box.delete(b)
+    for l in drawings_l
+        line.delete(l)
+    for t in drawings_t
+        label.delete(t)
+    array.clear(drawings_b)
+    array.clear(drawings_l)
+    array.clear(drawings_t)
+
+    string status = tt ? "Sin patrón" : "Fuera de tendencia"
+    string detail = ""
+    bool have = false
+    int brkAgo = -1
+    float pPivot = na
+    float pStop = na
+    int pS = 0
+    pStart = array.new_int(0)
+    pLow = array.new_int(0)
+    pDepth = array.new_float(0)
+    if tt
+        // Rupturas recientes: el patrón tal y como estaba antes, empezando por el más antiguo
+        for back = lookback to 1
+            if not have
+                [ok, why, pivot, stop, s, cS, cL, cD] = f_pattern(back)
+                if ok
+                    for j = back - 1 to 0
+                        if brkAgo < 0 and close[j] > pivot
+                            brkAgo := j
+                    if brkAgo >= 0
+                        have := true
+                        pPivot := pivot
+                        pStop := stop
+                        pS := s
+                        pStart := cS
+                        pLow := cL
+                        pDepth := cD
+                        float dist = (close / pivot - 1) * 100
+                        status := dist > extPct ? "Extendida" : close < pivot ? "Ruptura fallida" : "Ruptura"
+        if not have
+            [ok, why, pivot, stop, s, cS, cL, cD] = f_pattern(0)
+            if ok
+                have := true
+                pPivot := pivot
+                pStop := stop
+                pS := s
+                pStart := cS
+                pLow := cL
+                pDepth := cD
+                status := (close / pivot - 1) * 100 >= -nearPct ? "Cerca del pivote" : "En formación"
+            else
+                detail := why
+
+    if have
+        string depths = ""
+        for q = 0 to array.size(pDepth) - 1
+            int h = array.get(pStart, q)
+            int lo = array.get(pLow, q)
+            float hiV = high[pS - h]
+            float loV = low[pS - lo]
+            array.push(drawings_b, box.new(bar_index - (pS - h), hiV, bar_index - (pS - lo), loV, border_color=color.new(color.gray, 30), border_style=line.style_dashed, bgcolor=color.new(color.gray, 85)))
+            array.push(drawings_t, label.new(bar_index - (pS - lo), loV, "−" + str.tostring(array.get(pDepth, q), "#") + "%", style=label.style_label_up, color=color.new(color.gray, 70), textcolor=color.white, size=size.small))
+            depths += (q > 0 ? " → " : "") + str.tostring(array.get(pDepth, q), "#") + "%"
+        array.push(drawings_l, line.new(bar_index - pS, pPivot, bar_index + 5, pPivot, color=color.green, style=line.style_dashed, width=2))
+        array.push(drawings_l, line.new(bar_index - pS, pStop, bar_index + 5, pStop, color=color.red, style=line.style_dashed, width=2))
+        if brkAgo >= 0
+            float ratio = volume[brkAgo] / avgVol[brkAgo]
+            array.push(drawings_t, label.new(bar_index - brkAgo, low[brkAgo], "Ruptura " + str.tostring(ratio, "#.#") + "× vol." + (ratio >= brkVol ? " ✓" : ""), style=label.style_label_up, color=color.green, textcolor=color.white, size=size.small))
+        detail := depths + " · riesgo " + str.tostring((1 - pStop / pPivot) * 100, "#.#") + "%"
+
+    table.cell(info, 0, 0, "VCP", text_color=color.white)
+    table.cell(info, 1, 0, status, text_color=have and status != "Ruptura fallida" and status != "Extendida" ? color.lime : color.silver)
+    table.cell(info, 0, 1, "Trend Template", text_color=color.white)
+    table.cell(info, 1, 1, tt ? "Sí" : "No", text_color=tt ? color.lime : color.red)
+    table.cell(info, 0, 2, "Pivote / stop", text_color=color.white)
+    table.cell(info, 1, 2, have ? str.tostring(pPivot, format.mintick) + " / " + str.tostring(pStop, format.mintick) : "—", text_color=color.white)
+    table.cell(info, 0, 3, "Detalle", text_color=color.white)
+    table.cell(info, 1, 3, detail, text_color=color.silver)
