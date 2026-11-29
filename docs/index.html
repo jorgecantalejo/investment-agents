@@ -202,6 +202,10 @@
   .exp-0 { color: var(--neg); } .exp-50 { color: var(--warn); } .exp-100 { color: var(--pos); }
   .chk-ok::before { background: var(--pos); } .chk-aviso::before { background: var(--warn); } .chk-alerta::before { background: var(--neg); } .chk-na::before { background: var(--faint); }
   .tc-hit { fill: transparent; } .tc-hit:hover { fill: var(--hit); }
+  .vc-box { fill: rgba(142,152,170,.14); stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
+  .vc-pivot { stroke: var(--pos); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .vcp-ruptura::before, .vcp-cerca_pivote::before { background: var(--pos); } .vcp-en_formacion::before { background: var(--warn); }
+  .vcp-extendida::before { background: var(--neg); } .vcp-sin_patron::before, .vcp-fuera_tendencia::before, .vcp-iliquida::before, .vcp-sin_datos::before { background: var(--faint); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: .74rem var(--mono); color: var(--muted); margin: 8px 0 4px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sw { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
@@ -266,7 +270,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html" style="color:var(--text)"><span class="brand-mark"></span>Análisis de mercado</a>
-    <nav class="nav site-nav"><a href="index.html" class="active" aria-current="page">Mercado</a><a href="sp500.html">S&amp;P 500</a><a href="oro.html">Oro</a></nav>
+    <nav class="nav site-nav"><a href="index.html" class="active" aria-current="page">Mercado</a><a href="sp500.html">S&amp;P 500</a><a href="oro.html">Oro</a><a href="vcp.html">Candidatos VCP</a></nav>
   </div>
 </header>
 <main>
@@ -275,7 +279,7 @@
   <h1>Análisis macro semanal</h1>
   <div class="updated">
     <span>Análisis <b>2026-11-21</b></span>
-<span>Estrategia del oro <b>2026-11-23</b> (diaria)</span><span>Cambios respecto al <b>2026-11-17</b></span>  </div>
+<span>Estrategia del oro <b>2026-11-27</b> (diaria)</span><span>Cambios respecto al <b>2026-11-17</b></span>  </div>
 </div>
 
 
@@ -600,14 +604,20 @@
 
 <a class="panel strategy-tile" href="oro.html#estrategia" style="margin-top:12px; color:var(--text)">
   <div><div class="label">Oro · seguimiento de tendencia (diario)</div><div class="state"><span class="pill st-sin_posicion">Sin posición</span></div></div>
-  <div class="small muted" style="flex:1; min-width:220px">Filtro no superado: el cierre (65.37 EUR) está un 12.0% por debajo de la SMA200 (74.28). Aunque haya rupturas, no se abren posiciones nuevas.</div>
+  <div class="small muted" style="flex:1; min-width:220px">Filtro no superado: el cierre (64.34 EUR) está un 12.9% por debajo de la SMA200 (73.90). Aunque haya rupturas, no se abren posiciones nuevas.</div>
 <div class="small mono">Factores macro: <b class="pos">0</b> favorecen · <b class="neg">1</b> perjudican · 9 sin efecto claro</div>  <span class="tile-link">Ver estrategia →</span>
 </a>
 
 <a class="panel strategy-tile" href="sp500.html#estrategia" style="margin-top:12px; color:var(--text)">
-  <div><div class="label">S&amp;P 500 · régimen semanal</div><div class="state"><span class="pill st-salida_pendiente">0% invertido · traspaso</span></div></div>
-  <div class="small muted" style="flex:1; min-width:220px">Decisión del viernes 2026-11-20: pasar del 100% al 0% → ordenar el traspaso para quedar con 0% en el fondo S&amp;P 500 y 100% en el monetario.</div>
+  <div><div class="label">S&amp;P 500 · régimen semanal</div><div class="state"><span class="pill st-salida_pendiente">0% invertido</span></div></div>
+  <div class="small muted" style="flex:1; min-width:220px">Decisión del viernes 2026-11-27: mantener 0% en el fondo S&amp;P 500 y 100% en el monetario. No hay que hacer ningún traspaso.</div>
   <span class="tile-link">Ver estrategia →</span>
+</a>
+
+<a class="panel strategy-tile" href="vcp.html" style="margin-top:12px; color:var(--text)">
+  <div><div class="label">Acciones · patrones VCP</div><div class="state"><span class="pill vcp-cerca_pivote">6 candidatos</span></div></div>
+  <div class="small muted" style="flex:1; min-width:220px">2 en ruptura y 4 cerca del pivote entre 700 acciones de EE. UU. y Europa: WTW, ARGX.BR, WELL, LIN, SY1.DE, COP. Screening del 2026-11-29.</div>
+  <span class="tile-link">Ver candidatos →</span>
 </a>
 
 <div class="section-head" id="eventos"><div><div class="eyebrow">Calendario</div><h2>Próximos eventos relevantes</h2></div></div>
@@ -729,7 +739,7 @@
   tolerancia al riesgo de nadie. Los datos pueden contener errores o retrasos y los análisis de IA pueden equivocarse.
   Las rentabilidades pasadas no garantizan rentabilidades futuras.
 </div>
-<footer>Generado 2026-11-24T16:08:46 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
+<footer>Generado 2026-11-29T23:20:36 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
 </main>
 </body>
 </html>
