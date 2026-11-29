@@ -20,6 +20,16 @@ TREND_STATE_LABELS = {
     "salida_pendiente": "Salida pendiente",
     "insufficient_data": "insufficient_data",
 }
+VCP_STATUS_LABELS = {
+    "ruptura": "Ruptura",
+    "cerca_pivote": "Cerca del pivote",
+    "en_formacion": "En formación",
+    "extendida": "Extendida",
+    "sin_patron": "Sin patrón",
+    "fuera_tendencia": "Fuera de tendencia",
+    "iliquida": "Poco líquida",
+    "sin_datos": "Sin datos",
+}
 LEVEL_LABELS = {"low": "Bajo", "medium": "Medio", "high": "Alto"}
 LEVEL_LABELS_F = {"low": "Baja", "medium": "Media", "high": "Alta"}  # para "convicción", "confianza"
 TERM_LABELS = {

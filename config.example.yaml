@@ -201,3 +201,21 @@ regime_strategies:
     obv_weeks: 10
     execution_lag: 2                # sesiones hasta que se ejecuta el traspaso (solo backtest)
     cash_rate_pct: 0.0              # rentabilidad supuesta del monetario en el backtest (conservador)
+
+# Screening de patrones de contracción de volatilidad (VCP, Mark Minervini) sobre acciones de EE. UU. y Europa.
+#   python -m src.main --vcp                         -> reports/vcp_AAAA-MM-DD.csv + página "Candidatos VCP" de la web
+#   python -m src.main --vcp --tickers NVDA,SAP.DE   -> prueba con pocos tickers (no se publica)
+# Universo: estrategias/vcp_universo.csv (se regenera con scripts/build_vcp_universe.py). Documento: estrategias/vcp.md
+vcp_screen:
+  universe: "estrategias/vcp_universo.csv"
+  history_period: "2y"
+  rs_min_percentile: 70             # fuerza relativa mínima, en percentil dentro de su mercado
+  min_avg_turnover: 5000000         # negociación media diaria mínima (precio × volumen, divisa local)
+  min_contractions: 2
+  contraction_ratio_max: 0.9        # cada contracción como mucho el 90% de la anterior (que se estrechen de verdad)
+  base_min_sessions: 20             # base de al menos 4 semanas
+  max_first_depth_pct: 35           # la primera contracción no puede ser un desplome
+  max_last_depth_pct: 10            # la última debe estar tensa
+  require_volume_dryup: true        # menos volumen en la última contracción que en la primera
+  near_pivot_pct: 5                 # "cerca del pivote" = cierre como mucho un 5% por debajo
+  max_extended_pct: 5               # tras romper, "extendida" si el cierre supera el pivote en más de un 5%

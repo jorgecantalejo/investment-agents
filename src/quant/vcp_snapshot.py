@@ -1,0 +1,214 @@
+"""Construye el `VcpScreenResult`: universo en CSV, velas por lotes, Trend Template, fuerza relativa por mercado y VCP."""
+
+from __future__ import annotations
+
+import csv
+import logging
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+from src.config.models import VcpScreenConfig
+from src.core.errors import MarketDataError
+from src.market.service import MarketDataService
+from src.models import VcpCandidate, VcpChart, VcpContraction, VcpScreenResult
+from src.quant.trend import round_or_none
+from src.quant.trend_snapshot import drop_incomplete_bar
+from src.quant.vcp import STATUSES, VcpParams, VcpReading, classify, rs_percentiles, trend_template
+
+logger = logging.getLogger(__name__)
+
+UNIVERSE_COLUMNS = ("ticker", "nombre", "mercado", "sector", "indices")
+CHART_STATUSES = ("ruptura", "cerca_pivote", "en_formacion", "extendida")
+FILE_PREFIX = "vcp_"
+
+
+def params_from_config(cfg: VcpScreenConfig) -> VcpParams:
+    fields = VcpParams.__dataclass_fields__
+    return VcpParams(**{k: v for k, v in cfg.model_dump().items() if k in fields})
+
+
+def load_universe(path: Path) -> list[dict[str, str]]:
+    """Filas del CSV del universo (sin duplicados). Lanza ValueError si falta una columna o está vacío."""
+    with path.open(encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        missing = [c for c in ("ticker", "mercado") if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path.name}: faltan las columnas {missing}")
+        rows, seen = [], set()
+        for row in reader:
+            ticker = (row.get("ticker") or "").strip()
+            if ticker and ticker not in seen:
+                seen.add(ticker)
+                rows.append({c: (row.get(c) or "").strip() for c in UNIVERSE_COLUMNS})
+    if not rows:
+        raise ValueError(f"{path.name} no tiene ningún ticker")
+    return rows
+
+
+@dataclass
+class _Session:
+    """Para `drop_incomplete_bar`: solo necesita el huso y la hora de cierre."""
+
+    exchange_tz: str
+    session_close: str
+
+
+def _sort_key(row: VcpCandidate) -> tuple:
+    distance = row.pivot_distance_pct if row.pivot_distance_pct is not None else -999.0
+    return STATUSES.index(row.status), -distance if row.status in CHART_STATUSES else 0, -(row.rs_percentile or -1)
+
+
+def _chart(ohlcv: pd.DataFrame, cfg: VcpScreenConfig) -> VcpChart:
+    sma = ohlcv["close"].rolling(cfg.sma_short).mean()
+    tail = ohlcv.iloc[-cfg.chart_sessions:]
+    return VcpChart(dates=[d.strftime("%Y-%m-%d") for d in tail.index], close=[round(float(v), 4) for v in tail["close"]],
+                    high=[round(float(v), 4) for v in tail["high"]], low=[round(float(v), 4) for v in tail["low"]],
+                    sma_short=[round_or_none(v, 4) for v in sma.loc[tail.index]])
+
+
+def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: bool, cfg: VcpScreenConfig) -> VcpCandidate:
+    t, pat = reading.trend, reading.pattern
+    row = VcpCandidate(
+        ticker=meta["ticker"], name=meta["nombre"], market=meta["mercado"], sector=meta["sector"], indices=meta["indices"],
+        status=reading.status, reasons=reading.reasons, last_date=ohlcv.index[-1].strftime("%Y-%m-%d"),
+        close=round(float(ohlcv["close"].iloc[-1]), 4), volume_ratio=reading.volume_ratio, stale_cache=stale,
+    )
+    if t is not None:
+        row.rs_percentile = t.rs_percentile
+        row.above_low_pct, row.below_high_pct = round(t.above_low_pct, 1), round(t.below_high_pct, 1)
+        row.avg_turnover_m = round(t.avg_turnover / 1e6, 1)
+    if pat is not None:
+        row.contractions = [VcpContraction(start=c.start.strftime("%Y-%m-%d"), end=c.end.strftime("%Y-%m-%d"), high=round(c.high, 4),
+                                           low=round(c.low, 4), depth_pct=round(c.depth_pct, 1)) for c in pat.contractions]
+        row.base_start, row.base_sessions = pat.base_start.strftime("%Y-%m-%d"), pat.base_sessions
+        row.pivot, row.stop, row.risk_pct = round(pat.pivot, 4), round(pat.stop, 4), round(pat.risk_pct, 1)
+        row.pivot_distance_pct, row.volume_dryup = reading.pivot_distance_pct, pat.volume_dryup
+    if reading.breakout_date is not None:
+        row.breakout_date, row.breakout_volume_ratio = reading.breakout_date.strftime("%Y-%m-%d"), reading.breakout_volume_ratio
+    if reading.status in CHART_STATUSES:
+        row.chart = _chart(ohlcv, cfg)
+    return row
+
+
+def build_vcp_screen(cfg: VcpScreenConfig, service: MarketDataService, project_root: Path, tickers: list[str] | None = None,
+                     now: datetime | None = None) -> VcpScreenResult:
+    """Screening completo (o solo de `tickers`, para pruebas). Nunca lanza: los fallos quedan en `error` o en cada fila."""
+    now = now or datetime.now()
+    path = (project_root / cfg.universe) if not Path(cfg.universe).is_absolute() else Path(cfg.universe)
+    base = VcpScreenResult(name=cfg.name, generated_at=now.isoformat(timespec="seconds"), universe=cfg.universe,
+                           provider=service.prices.name, period=cfg.history_period,
+                           params=cfg.model_dump(exclude={"name", "enabled", "universe", "markets"}))
+    try:
+        universe = load_universe(path)
+    except (OSError, ValueError) as exc:
+        return base.model_copy(update={"error": f"Universo no válido: {exc}"})
+    if tickers:
+        wanted = {t.upper() for t in tickers}
+        universe = [u for u in universe if u["ticker"].upper() in wanted]
+        unknown = wanted - {u["ticker"].upper() for u in universe}
+        if unknown:
+            logger.warning("No están en el universo y se ignoran: %s", ", ".join(sorted(unknown)))
+        base.params["partial"] = True  # prueba con pocos tickers: la web no la usa y la fuerza relativa no es comparable
+    base.universe_size = len(universe)
+    unknown_markets = sorted({u["mercado"] for u in universe} - set(cfg.markets))
+    if unknown_markets:
+        return base.model_copy(update={"error": f"Mercados sin horario en la config (vcp_screen.markets): {unknown_markets}"})
+    try:
+        data, errors = service.get_ohlcv_many([u["ticker"] for u in universe], cfg.history_period)
+    except MarketDataError as exc:
+        return base.model_copy(update={"error": str(exc)})
+    try:
+        return _evaluate(base, cfg, universe, data, errors)
+    except Exception as exc:  # un cálculo inesperado no debe tumbar la web
+        logger.exception("Error calculando el screening VCP")
+        return base.model_copy(update={"error": f"Error interno: {exc}"})
+
+
+def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[str, str]], data: dict, errors: dict[str, str]) -> VcpScreenResult:
+    p = params_from_config(cfg)
+    rows: list[VcpCandidate] = []
+    ready = []  # (meta, velas, caché caducada, trend template)
+    for meta in universe:
+        ticker = meta["ticker"]
+        if ticker not in data:
+            rows.append(VcpCandidate(ticker=ticker, name=meta["nombre"], market=meta["mercado"], sector=meta["sector"],
+                                     indices=meta["indices"], status="sin_datos", reasons=[errors.get(ticker, "sin datos")]))
+            continue
+        market = cfg.markets[meta["mercado"]]
+        ohlcv, _ = drop_incomplete_bar(data[ticker].ohlc, _Session(market.exchange_tz, market.session_close),  # type: ignore[arg-type]
+                                       datetime.now(ZoneInfo(market.exchange_tz)))
+        trend = trend_template(ohlcv, p) if len(ohlcv) else None
+        if trend is None:
+            rows.append(VcpCandidate(ticker=ticker, name=meta["nombre"], market=meta["mercado"], sector=meta["sector"],
+                                     indices=meta["indices"], status="sin_datos", stale_cache=data[ticker].from_stale_cache,
+                                     reasons=[f"historia insuficiente: {len(ohlcv)} sesiones (se necesitan {max(253, p.sma_long + p.sma_long_slope_days)})"]))
+            continue
+        ready.append((meta, ohlcv, data[ticker].from_stale_cache, trend))
+
+    for market in {m["mercado"] for m, *_ in ready}:  # fuerza relativa dentro de cada mercado
+        group = [(m["ticker"], t) for m, _, _, t in ready if m["mercado"] == market]
+        pct = rs_percentiles({tk: t.rs_score for tk, t in group})
+        for tk, t in group:
+            t.rs_percentile = pct.get(tk)
+
+    for meta, ohlcv, stale, trend in ready:
+        rows.append(_row(meta, classify(ohlcv, trend, p), ohlcv, stale, cfg))
+    rows.sort(key=_sort_key)
+    dates: dict[str, str] = {}
+    for r in rows:
+        if r.last_date and r.last_date > dates.get(r.market, ""):
+            dates[r.market] = r.last_date
+    counts = {s: sum(r.status == s for r in rows) for s in STATUSES}
+    return base.model_copy(update={"rows": rows, "counts": counts, "data_dates": dates})
+
+
+CSV_COLUMNS = [
+    ("fecha_extraccion", lambda r, res: res.generated_at), ("fecha_datos", lambda r, res: r.last_date),
+    ("ticker", lambda r, res: r.ticker), ("nombre", lambda r, res: r.name), ("mercado", lambda r, res: r.market),
+    ("sector", lambda r, res: r.sector), ("estado", lambda r, res: r.status), ("motivo", lambda r, res: "; ".join(r.reasons)),
+    ("cierre", lambda r, res: r.close), ("pivote", lambda r, res: r.pivot),
+    ("distancia_pivote_pct", lambda r, res: r.pivot_distance_pct), ("stop", lambda r, res: r.stop),
+    ("riesgo_pct", lambda r, res: r.risk_pct),
+    ("contracciones_pct", lambda r, res: " > ".join(f"{c.depth_pct:g}" for c in r.contractions)),
+    ("inicio_base", lambda r, res: r.base_start), ("sesiones_base", lambda r, res: r.base_sessions),
+    ("volumen_seco", lambda r, res: r.volume_dryup), ("volumen_10_50", lambda r, res: r.volume_ratio),
+    ("fecha_ruptura", lambda r, res: r.breakout_date), ("volumen_ruptura_x", lambda r, res: r.breakout_volume_ratio),
+    ("fuerza_relativa_pct", lambda r, res: r.rs_percentile), ("sobre_minimo_52s_pct", lambda r, res: r.above_low_pct),
+    ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),
+    ("cache_caducada", lambda r, res: r.stale_cache), ("indices", lambda r, res: r.indices),
+]
+
+
+def write_csv(result: VcpScreenResult, path: Path) -> Path:
+    """Todas las filas del screening, con la fecha de extracción en cada una. Vacío = no aplica a ese estado."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([name for name, _ in CSV_COLUMNS])
+        for row in result.rows:
+            writer.writerow(["" if (v := get(row, result)) is None else v for _, get in CSV_COLUMNS])
+    return path
+
+
+def save_result(result: VcpScreenResult, runs_dir: Path, run_id: str) -> Path:
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    path = runs_dir / f"{FILE_PREFIX}{run_id}.json"
+    path.write_text(result.model_dump_json(indent=1), encoding="utf-8")
+    return path
+
+
+def load_latest(runs_dir: Path) -> VcpScreenResult | None:
+    """Último screening completo guardado (sin error y del universo entero, no de una prueba con pocos tickers)."""
+    for path in sorted(runs_dir.glob(f"{FILE_PREFIX}*.json"), reverse=True):
+        try:
+            result = VcpScreenResult.model_validate_json(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            logger.warning("No se pudo leer %s: %s", path.name, exc)
+            continue
+        if not result.error and not result.params.get("partial"):
+            return result
+    return None

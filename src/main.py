@@ -8,6 +8,8 @@ Ejemplos:
   python -m src.main --mode quant                 # solo datos y cálculos, sin APIs de pago
   python -m src.main --render data/runs/run_X.json  # regenerar HTML de una ejecución guardada
   python -m src.main --site                       # web pública en docs/ (último análisis + oro recalculado)
+  python -m src.main --vcp                        # screening VCP del universo -> reports/vcp_AAAA-MM-DD.csv
+  python -m src.main --vcp --tickers NVDA,SAP.DE  # prueba con pocos tickers (no se publica en la web)
 """
 
 from __future__ import annotations
@@ -31,7 +33,8 @@ from src.pipeline import Pipeline, RunOptions, build_market_service
 from src.quant.gold_factors import build_factor_study
 from src.quant.regime_snapshot import build_regime_strategy
 from src.quant.trend_snapshot import build_trend_strategy
-from src.reporting.builder import ACTION_LABELS, TREND_STATE_LABELS
+from src.quant.vcp_snapshot import build_vcp_screen, load_latest, save_result, write_csv
+from src.reporting.builder import ACTION_LABELS, TREND_STATE_LABELS, VCP_STATUS_LABELS
 from src.reporting.html import write_report, write_strategy_report
 from src.reporting.site import GOLD_ASSET_ID, SP500_ASSET_ID, build_site
 from src.settings import PROJECT_ROOT, Settings, load_settings
@@ -63,6 +66,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Solo las estrategias de tendencia indicadas (o 'all'): informe propio sin LLM ni web")
     parser.add_argument("--site", type=Path, nargs="?", const=PROJECT_ROOT / "docs", metavar="DIR",
                         help="Generar la web pública (por defecto en docs/): último análisis semanal + estrategia y factores del oro recalculados")
+    parser.add_argument("--vcp", action="store_true", help="Screening VCP (Minervini) del universo de vcp_screen: CSV en reports/ y JSON para la web")
+    parser.add_argument("--tickers", help="Con --vcp: solo estos tickers del universo, separados por comas (prueba; no se publica)")
     parser.add_argument("--list-profiles", action="store_true", help="Listar perfiles configurados y salir")
     parser.add_argument("--validate-config", action="store_true", help="Validar la configuración y salir")
     parser.add_argument("--history", type=int, nargs="?", const=20, metavar="N", help="Mostrar las últimas N decisiones guardadas")
@@ -131,6 +136,30 @@ def run_strategies(args: argparse.Namespace, config: AppConfig, settings: Settin
         print(line + (f"  ({r.error})" if r.error else ""))
     return EXIT_DEGRADED if all(r.error for r in results) else EXIT_OK
 
+def run_vcp(args: argparse.Namespace, config: AppConfig, settings: Settings, run_id: str) -> int:
+    """Screening VCP: descarga por lotes, CSV con todas las filas y JSON de auditoría (el último completo lo usa la web)."""
+    if config.vcp_screen is None or not config.vcp_screen.enabled:
+        logger.error("No hay ningún vcp_screen habilitado en la configuración")
+        return EXIT_CONFIG
+    tickers = [t.strip() for t in args.tickers.split(",") if t.strip()] if args.tickers else None
+    service = build_market_service(config, settings, use_cache=not args.no_cache)
+    result = build_vcp_screen(config.vcp_screen, service, PROJECT_ROOT, tickers=tickers)
+    json_path = save_result(result, settings.runs_dir, run_id)
+    if result.error:
+        logger.error("Screening VCP: %s", result.error)
+        return EXIT_DEGRADED
+    directory = args.output_dir or (PROJECT_ROOT / config.report.output_dir)
+    csv_path = write_csv(result, directory / f"vcp_{result.generated_at[:10]}{'_prueba' if tickers else ''}.csv")
+    print(f"\nScreening VCP: {csv_path}\nAuditoría: {json_path}")
+    print(f"{result.universe_size} acciones · datos a " + ", ".join(f"{m} {d}" for m, d in result.data_dates.items()))
+    print(" · ".join(f"{VCP_STATUS_LABELS[s]} {n}" for s, n in result.counts.items() if n))
+    for r in result.by_status("ruptura", "cerca_pivote"):
+        depths = " → ".join(f"{c.depth_pct:.0f}%" for c in r.contractions)
+        print(f"  {VCP_STATUS_LABELS[r.status]:<16}{r.ticker:<10}{r.name[:26]:<28}pivote {r.pivot:,.2f} ({r.pivot_distance_pct:+.1f}%) · "
+              f"stop {r.stop:,.2f} (−{r.risk_pct:.1f}%) · {depths}")
+    return EXIT_DEGRADED if result.counts.get("sin_datos", 0) == result.universe_size else EXIT_OK
+
+
 def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) -> int:
     """Genera la web: sin LLM ni búsquedas. Recalcula las estrategias (oro, S&P 500) y los factores del oro (pensado para ejecutarse a diario)."""
     service = build_market_service(config, settings, use_cache=not args.no_cache)
@@ -141,8 +170,9 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
     factors = build_factor_study(service, macro_cache)
     sp500 = next((n for n, s in config.regime_strategies.items() if s.asset_id == SP500_ASSET_ID and s.enabled), None)
     regime = build_regime_strategy(sp500, config.regime_strategies[sp500], service) if sp500 else None
+    vcp = load_latest(settings.runs_dir) if config.vcp_screen and config.vcp_screen.enabled else None
     try:
-        paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime)
+        paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp)
     except ReportError as exc:
         logger.error("%s", exc)
         return EXIT_REPORT
@@ -153,6 +183,8 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
         detail = regime.error or f"{regime.exposure}% (viernes {regime.decision_date}){' · TRASPASO' if regime.changed else ''}" + \
             ("" if regime.week_complete else f" · provisional {regime.provisional_exposure}%")
         print(f"S&P 500 · régimen: {detail}")
+    if vcp:
+        print(f"VCP: screening del {vcp.generated_at[:10]} · {len(vcp.by_status('ruptura', 'cerca_pivote'))} candidatos cerca del pivote o en ruptura")
     if not factors.error:
         print(f"Oro · factores: {factors.favorable} favorecen, {factors.unfavorable} perjudican, {factors.neutral} sin efecto claro")
     return EXIT_OK
@@ -195,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
         return render_saved(args, config, settings, store)
     if args.strategy:
         return run_strategies(args, config, settings, run_id)
+    if args.vcp:
+        return run_vcp(args, config, settings, run_id)
     if args.site:
         return run_site(args, config, settings)
 

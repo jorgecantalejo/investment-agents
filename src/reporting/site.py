@@ -1,8 +1,9 @@
-"""Web pública de análisis (GitHub Pages): portada macro y páginas del oro y del S&P 500.
+"""Web pública de análisis (GitHub Pages): portada macro, páginas del oro y del S&P 500 y candidatos VCP.
 
 Sin histórico: cada generación sobrescribe las mismas URLs. Combina:
 - el último análisis semanal completo guardado en data/runs (macro, activos, supervisor),
-- la estrategia de tendencia del oro, el estudio de factores y la estrategia de régimen del S&P 500, recalculados al generar.
+- la estrategia de tendencia del oro, el estudio de factores y la estrategia de régimen del S&P 500, recalculados al generar,
+- el último screening VCP completo guardado en data/runs (se lanza aparte con --vcp: son cientos de descargas).
 
 La web es pública: el contexto de las plantillas no incluye capital, presupuestos ni importes en euros.
 """
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core.errors import ReportError
-from src.models import FactorStudy, RegimeStrategyResult, RunRecord, TrendStrategyResult
+from src.models import FactorStudy, RegimeStrategyResult, RunRecord, TrendStrategyResult, VcpScreenResult
 from src.reporting.builder import build_context
 from src.reporting.html import make_env
 from src.storage.run_store import RunStore
@@ -25,8 +26,8 @@ logger = logging.getLogger(__name__)
 GOLD_ASSET_ID = "gold"
 SP500_ASSET_ID = "sp500"
 PAGES = {GOLD_ASSET_ID: "oro.html", SP500_ASSET_ID: "sp500.html"}  # activos con página propia; el resto se irá añadiendo
-NAV = [("index.html", "Mercado"), ("sp500.html", "S&P 500"), ("oro.html", "Oro")]
-TEMPLATES = {"index.html": "site/index.html", "oro.html": "site/oro.html", "sp500.html": "site/sp500.html"}
+NAV = [("index.html", "Mercado"), ("sp500.html", "S&P 500"), ("oro.html", "Oro"), ("vcp.html", "Candidatos VCP")]
+TEMPLATES = {"index.html": "site/index.html", "oro.html": "site/oro.html", "sp500.html": "site/sp500.html", "vcp.html": "site/vcp.html"}
 MAX_RUNS_SCANNED = 60
 
 DIRECTION_LABELS = {"up": "Sube", "down": "Baja", "flat": "Estable", "insufficient_data": "insufficient_data"}
@@ -91,7 +92,8 @@ def changes_vs_previous(latest: RunRecord, records: list[RunRecord]) -> tuple[di
 
 
 def site_context(latest: RunRecord | None, records: list[RunRecord], gold_strategy: TrendStrategyResult | None,
-                 factors: FactorStudy | None, generated_at: str, sp500_regime: RegimeStrategyResult | None = None) -> dict[str, Any]:
+                 factors: FactorStudy | None, generated_at: str, sp500_regime: RegimeStrategyResult | None = None,
+                 vcp: VcpScreenResult | None = None) -> dict[str, Any]:
     """Contexto común de las páginas. Reutiliza el del informe pero sin capital ni importes."""
     ctx: dict[str, Any] = {"run": None, "date": None, "cards": [], "macro": None, "supervisor": None, "indicators": {},
                            "best": [], "avoid": [], "macro_sources": [], "source_map": {}, "currency": "EUR"}
@@ -103,7 +105,7 @@ def site_context(latest: RunRecord | None, records: list[RunRecord], gold_strate
     asset_cards = {c["snapshot"].asset_id: c for c in ctx["cards"]}
     ctx.update(changes=changes, previous_date=previous_date, pages=PAGES, nav=NAV, generated_at=generated_at, asset_cards=asset_cards,
                gold_card=asset_cards.get(GOLD_ASSET_ID), change=changes.get(GOLD_ASSET_ID), gold_strategy=gold_strategy, factors=factors,
-               sp500_regime=sp500_regime)
+               sp500_regime=sp500_regime, vcp=vcp)
     return ctx
 
 
@@ -136,11 +138,12 @@ def write_site(pages: dict[str, str], out_dir: Path) -> list[Path]:
 
 
 def build_site(runs_dir: Path, templates_dir: Path, out_dir: Path, gold_strategy: TrendStrategyResult | None,
-               factors: FactorStudy | None, now: datetime | None = None, sp500_regime: RegimeStrategyResult | None = None) -> list[Path]:
+               factors: FactorStudy | None, now: datetime | None = None, sp500_regime: RegimeStrategyResult | None = None,
+               vcp: VcpScreenResult | None = None) -> list[Path]:
     records = load_runs(runs_dir)
     latest = pick_latest(records)
     if latest is None:
         logger.warning("No hay ningún análisis semanal completo en %s: la portada saldrá sin análisis", runs_dir)
     generated_at = (now or datetime.now()).isoformat(timespec="seconds")
-    ctx = site_context(latest, records, gold_strategy, factors, generated_at, sp500_regime)
+    ctx = site_context(latest, records, gold_strategy, factors, generated_at, sp500_regime, vcp)
     return write_site(render_site(ctx, templates_dir), out_dir)

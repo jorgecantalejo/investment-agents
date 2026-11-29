@@ -292,3 +292,59 @@ def regime_chart(chart, switches, title: str) -> Markup:
                    f'<title>{" · ".join(bits)}</title></rect>')
     out.append("</svg>")
     return Markup("".join(out))
+
+
+def vcp_chart(row, title: str) -> Markup:
+    """Cierres diarios con SMA corta, contracciones de la base sombreadas con su profundidad, pivote, stop y día de ruptura."""
+    chart = row.chart
+    n = len(chart.dates) if chart else 0
+    if n < 2:
+        return Markup('<div class="spark-empty">sin histórico</div>')
+    width, height, left, right, top, bottom = 900, 260, 8, 64, 14, 26
+    values = [v for series in (chart.high, chart.low, chart.sma_short) for v in series if v is not None]
+    values += [v for v in (row.pivot, row.stop) if v is not None]
+    lo, hi = min(values), max(values)
+    pad = (hi - lo) * 0.04 or 1.0
+    lo, hi = lo - pad, hi + pad
+    y = _scale(lo, hi, top, height - bottom)
+    step = (width - left - right) / (n - 1)
+    xs = [left + i * step for i in range(n)]
+    plot_right = width - right
+    index = {d: i for i, d in enumerate(chart.dates)}
+
+    out = [f'<svg class="tchart" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}"><title>{escape(title)}</title>']
+    for c in row.contractions:
+        if c.start not in index or c.end not in index:
+            continue
+        x1, x2 = xs[index[c.start]], xs[index[c.end]]
+        out.append(f'<rect x="{x1:.1f}" y="{y(c.high):.1f}" width="{max(x2 - x1, 1):.1f}" height="{y(c.low) - y(c.high):.1f}" class="vc-box">'
+                   f'<title>Contracción {c.start} → {c.end}: {c.high:,.2f} → {c.low:,.2f} (−{c.depth_pct:.1f}%)</title></rect>'
+                   f'<text x="{(x1 + x2) / 2:.1f}" y="{y(c.low) + 13:.1f}" text-anchor="middle" class="tc-label">−{c.depth_pct:.0f}%</text>')
+    for t in _nice_ticks(lo, hi):
+        out.append(f'<line x1="{left}" x2="{plot_right}" y1="{y(t):.1f}" y2="{y(t):.1f}" class="tc-grid"/>'
+                   f'<text x="{plot_right + 6}" y="{y(t) + 4:.1f}" class="tc-axis">{t:,.{0 if hi - lo > 20 else 2}f}</text>')
+    month = None
+    for i, d in enumerate(chart.dates):
+        if d[:7] != month:
+            month = d[:7]
+            if 0 < i < n - 8:
+                out.append(f'<line x1="{xs[i]:.1f}" x2="{xs[i]:.1f}" y1="{height - bottom}" y2="{height - bottom + 4}" class="tc-tick"/>'
+                           f'<text x="{xs[i]:.1f}" y="{height - 8}" text-anchor="middle" class="tc-axis">{d[5:7]}/{d[2:4]}</text>')
+    out.append(f'<path d="{_path(xs, chart.sma_short, y)}" class="tc-sma"/>')
+    out.append(f'<path d="{_path(xs, chart.close, y)}" class="tc-close"/>')
+    for value, cls, label in ((row.pivot, "vc-pivot", "pivote"), (row.stop, "tc-stop", "stop")):
+        if value is not None:
+            out.append(f'<line x1="{left}" x2="{plot_right}" y1="{y(value):.1f}" y2="{y(value):.1f}" class="{cls}"/>'
+                       f'<text x="{left + 4}" y="{y(value) - 4:.1f}" class="tc-label">{label} {value:,.2f}</text>')
+    if row.breakout_date in index:
+        i = index[row.breakout_date]
+        py = y(chart.low[i]) + 10
+        out.append(f'<path d="M{xs[i]:.1f},{py - 6:.1f} L{xs[i] + 6:.1f},{py + 5:.1f} L{xs[i] - 6:.1f},{py + 5:.1f} Z" class="tc-in">'
+                   f'<title>Ruptura {row.breakout_date}</title></path>')
+    out.append(f'<circle cx="{xs[-1]:.1f}" cy="{y(chart.close[-1]):.1f}" r="4" class="tc-dot"/>')
+    for i, d in enumerate(chart.dates):
+        tip = f"{d} · cierre {chart.close[i]:,.2f} · máx. {chart.high[i]:,.2f} · mín. {chart.low[i]:,.2f}"
+        out.append(f'<rect x="{xs[i] - step / 2:.1f}" y="{top}" width="{max(step, 1):.2f}" height="{height - top - bottom}" class="tc-hit">'
+                   f'<title>{tip}</title></rect>')
+    out.append("</svg>")
+    return Markup("".join(out))

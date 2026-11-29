@@ -177,6 +177,24 @@ más de un 1% sobre la media, o sobre la SMA de 10 semanas si la salida fue de e
 [`estrategias/sp500_regimen.md`](estrategias/sp500_regimen.md); indicador de TradingView en `estrategias/sp500_regimen.pine`.
 Se calcula al generar la web (`--site`).
 
+## Screening experimental: patrones VCP (Minervini)
+
+Busca acciones en tendencia alcista fuerte que consolidan en contracciones cada vez más pequeñas con el volumen secándose
+(patrón de contracción de volatilidad). El universo son ~700 acciones del S&P 500, Nasdaq-100, DAX, CAC 40, IBEX 35,
+FTSE MIB, AEX y Euro Stoxx 50 (`estrategias/vcp_universo.csv`). En cada una se aplica primero el Trend Template (medias
+50/150/200 ordenadas y subiendo, cerca de máximos y fuerza relativa ≥ P70 dentro de su mercado) y después la detección
+de contracciones, con su pivote y su stop. Cada acción del universo queda en el CSV con su estado y el motivo; ninguna
+se descarta sin dejar rastro.
+
+```bash
+python -m src.main --vcp                          # reports/vcp_AAAA-MM-DD.csv + data/runs/vcp_<id>.json (lo usa la web)
+python -m src.main --vcp --tickers NVDA,SAP.DE    # prueba con pocos tickers (no se publica)
+.venv/bin/python scripts/build_vcp_universe.py    # regenera el universo desde Wikipedia
+```
+
+Configuración en `vcp_screen`; reglas, estados, checklist y limitaciones en [`estrategias/vcp.md`](estrategias/vcp.md);
+indicador de TradingView en `estrategias/vcp.pine`. Es una herramienta de selección: no tiene backtest.
+
 ## Estrategia experimental: oro, seguimiento de tendencia
 
 Reglas deterministas en Python sobre velas diarias del iShares Physical Gold (`PPFB.DE`, Xetra, EUR, ISIN IE00B4ND3602),
@@ -255,7 +273,7 @@ Acciones posibles: `no_extra` (esperar), `small_extra` (entrada pequeña), `norm
 ## Web pública (GitHub Pages)
 
 ```bash
-python -m src.main --site          # genera docs/index.html, docs/sp500.html y docs/oro.html
+python -m src.main --site          # genera docs/index.html, docs/sp500.html, docs/oro.html y docs/vcp.html
 scripts/publish_site.sh            # genera y publica (commit + push solo de docs/)
 ```
 
@@ -268,6 +286,9 @@ Sin histórico: cada generación sobrescribe las mismas URLs y borra de `docs/` 
   3) checklist del viernes; 4) histórico de traspasos y comparativa; 5) reglas. Ver `estrategias/sp500_regimen.md`.
 - **Oro** (`oro.html`): 1) datos e indicadores del análisis semanal; 2) estrategia de tendencia; 3) factores macro.
   La estrategia y los factores se **recalculan cada vez** que se genera la web, así que se pueden publicar a diario sin LLM.
+- **Candidatos VCP** (`vcp.html`): 1) candidatos en ruptura o cerca del pivote, con gráfico, contracciones, pivote y
+  stop; 2) en formación y extendidas; 3) resto del universo con el motivo; 4) reglas. Sale del último screening completo
+  guardado (`--vcp`), no se recalcula al generar la web. Ver `estrategias/vcp.md`.
 - **Sin importes**: la web es pública y no muestra capital, presupuestos, importes ni participaciones. La estrategia
   muestra niveles de precio y el riesgo en % (por ejemplo, distancia al stop y tamaño máximo como % del capital).
 
@@ -294,7 +315,7 @@ cada uno se muestra la relación que suele citarse y se avisa cuando los datos d
 crontab -e
 # Lunes a las 08:00: análisis semanal con Claude Code (suscripción, modo handoff) y publicación de la web
 0 8 * * 1 /home/<usuario>/investment-agents/scripts/run_claude_analysis.sh semanal
-# De lunes a viernes a las 18:30: estrategia y factores del oro recalculados y web publicada (solo Python)
+# De lunes a viernes a las 18:30: screening VCP, estrategia y factores del oro recalculados y web publicada (solo Python)
 30 18 * * 1-5 /home/<usuario>/investment-agents/scripts/publish_site.sh >> /home/<usuario>/investment-agents/logs/site.log 2>&1
 ```
 
@@ -324,7 +345,7 @@ src/
   core/                  errores, reintentos, caché, logging
   market/                datos de mercado (providers/ + servicio con caché y FX)
   quant/                 métricas puras, snapshot, estrategia de tendencia (trend.py, trend_snapshot.py)
-                         y régimen semanal del S&P 500 (regime.py, regime_snapshot.py)
+                         régimen semanal del S&P 500 (regime.py, regime_snapshot.py) y screening VCP (vcp.py, vcp_snapshot.py)
   research/              búsqueda web (providers/ + servicio con presupuesto y fuentes)
   analysis/              esquemas de salida, prompts y runners LLM (Anthropic y OpenAI Agents SDK)
   synthesis/             guardrails, importes, contradicciones, datos faltantes

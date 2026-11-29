@@ -83,6 +83,42 @@ class YFinanceProvider:
         ohlcv.columns = ["open", "high", "low", "close", "volume"]
         return ohlcv[ohlcv["volume"] > 0]
 
+    def get_ohlcv_many(self, tickers: list[str], period: str, chunk: int = 100) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
+        """Velas diarias con volumen de muchos tickers en descargas por lotes. Devuelve (velas por ticker, error por ticker)."""
+        frames: dict[str, pd.DataFrame] = {}
+        errors: dict[str, str] = {}
+        for start in range(0, len(tickers), chunk):
+            batch = tickers[start:start + chunk]
+
+            def fetch() -> pd.DataFrame:
+                return yf.download(batch, period=period, interval="1d", auto_adjust=True, group_by="ticker",
+                                   threads=True, progress=False)
+
+            try:
+                df = retry_call(fetch, retry_on=_TRANSIENT, attempts=3, label=f"yfinance lote {start // chunk + 1}")
+            except Exception as exc:  # el lote entero falla: se marca cada ticker y se sigue
+                errors.update({t: f"Fallo de descarga del lote: {exc}" for t in batch})
+                continue
+            for ticker in batch:
+                if df is None or df.empty or ticker not in df.columns.get_level_values(0):
+                    errors[ticker] = "Sin datos (ticker inválido, deslistado o proveedor caído)"
+                    continue
+                sub = df[ticker]
+                if any(c not in sub for c in ("Open", "High", "Low", "Close", "Volume")):
+                    errors[ticker] = "Faltan columnas de precio o volumen"
+                    continue
+                ohlcv = sub[["Open", "High", "Low", "Close", "Volume"]].dropna().astype(float)
+                ohlcv.columns = ["open", "high", "low", "close", "volume"]
+                index = pd.DatetimeIndex(ohlcv.index)
+                ohlcv.index = (index.tz_localize(None) if index.tz is not None else index).normalize()
+                ohlcv = ohlcv[~ohlcv.index.duplicated(keep="last")].sort_index()
+                ohlcv = ohlcv[ohlcv["volume"] > 0]
+                if ohlcv.empty:
+                    errors[ticker] = "Sin sesiones con volumen"
+                else:
+                    frames[ticker] = ohlcv
+        return frames, errors
+
     def get_valuation(self, ticker: str) -> ValuationMetrics:
         try:
             info = retry_call(lambda: yf.Ticker(ticker).info or {}, retry_on=_TRANSIENT, attempts=2, label=f"yfinance info {ticker}")

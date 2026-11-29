@@ -1,0 +1,701 @@
+ticker,nombre,mercado,sector,indices
+A,Agilent Technologies,EE. UU.,Health Care,S&P 500
+AAPL,Apple Inc.,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+ABBV,AbbVie,EE. UU.,Health Care,S&P 500
+ABNB,Airbnb,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+ABT,Abbott Laboratories,EE. UU.,Health Care,S&P 500
+ACGL,Arch Capital Group,EE. UU.,Financials,S&P 500
+ACN,Accenture,EE. UU.,Information Technology,S&P 500
+ADBE,Adobe Inc.,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+ADI,Analog Devices,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+ADM,Archer Daniels Midland,EE. UU.,Consumer Staples,S&P 500
+ADP,Automatic Data Processing,EE. UU.,Industrials,S&P 500;Nasdaq-100
+ADSK,Autodesk,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+AEE,Ameren,EE. UU.,Utilities,S&P 500
+AEP,American Electric Power,EE. UU.,Utilities,S&P 500;Nasdaq-100
+AES,AES Corporation,EE. UU.,Utilities,S&P 500
+AFL,Aflac,EE. UU.,Financials,S&P 500
+AIG,American International Group,EE. UU.,Financials,S&P 500
+AIZ,Assurant,EE. UU.,Financials,S&P 500
+AJG,Arthur J. Gallagher & Co.,EE. UU.,Financials,S&P 500
+AKAM,Akamai Technologies,EE. UU.,Information Technology,S&P 500
+ALAB,Astera Labs,EE. UU.,Technology,Nasdaq-100
+ALB,Albemarle Corporation,EE. UU.,Materials,S&P 500
+ALGN,Align Technology,EE. UU.,Health Care,S&P 500
+ALL,Allstate,EE. UU.,Financials,S&P 500
+ALLE,Allegion,EE. UU.,Industrials,S&P 500
+ALNY,Alnylam Pharmaceuticals,EE. UU.,Health Care,Nasdaq-100
+AMAT,Applied Materials,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+AMCR,Amcor,EE. UU.,Materials,S&P 500
+AMD,Advanced Micro Devices,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+AME,Ametek,EE. UU.,Industrials,S&P 500
+AMGN,Amgen,EE. UU.,Health Care,S&P 500;Nasdaq-100
+AMP,Ameriprise Financial,EE. UU.,Financials,S&P 500
+AMT,American Tower,EE. UU.,Real Estate,S&P 500
+AMZN,Amazon,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+ANET,Arista Networks,EE. UU.,Information Technology,S&P 500
+AON,Aon plc,EE. UU.,Financials,S&P 500
+AOS,A. O. Smith,EE. UU.,Industrials,S&P 500
+APA,APA Corporation,EE. UU.,Energy,S&P 500
+APD,Air Products,EE. UU.,Materials,S&P 500
+APH,Amphenol,EE. UU.,Information Technology,S&P 500
+APO,Apollo Global Management,EE. UU.,Financials,S&P 500
+APP,AppLovin,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+APTV,Aptiv,EE. UU.,Consumer Discretionary,S&P 500
+ARE,Alexandria Real Estate Equities,EE. UU.,Real Estate,S&P 500
+ARES,Ares Management,EE. UU.,Financials,S&P 500
+ARM,Arm Holdings,EE. UU.,Technology,Nasdaq-100
+ASML,ASML Holding,EE. UU.,Technology,Nasdaq-100
+ATO,Atmos Energy,EE. UU.,Utilities,S&P 500
+AVGO,Broadcom,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+AVY,Avery Dennison,EE. UU.,Materials,S&P 500
+AWK,American Water Works,EE. UU.,Utilities,S&P 500
+AXON,Axon Enterprise,EE. UU.,Industrials,S&P 500;Nasdaq-100
+AXP,American Express,EE. UU.,Financials,S&P 500
+AZO,AutoZone,EE. UU.,Consumer Discretionary,S&P 500
+BA,Boeing,EE. UU.,Industrials,S&P 500
+BAC,Bank of America,EE. UU.,Financials,S&P 500
+BALL,Ball Corporation,EE. UU.,Materials,S&P 500
+BAX,Baxter International,EE. UU.,Health Care,S&P 500
+BBY,Best Buy,EE. UU.,Consumer Discretionary,S&P 500
+BDX,Becton Dickinson,EE. UU.,Health Care,S&P 500
+BE,Bloom Energy,EE. UU.,Industrials,S&P 500
+BEN,Franklin Resources,EE. UU.,Financials,S&P 500
+BF-B,Brown–Forman,EE. UU.,Consumer Staples,S&P 500
+BG,Bunge Global,EE. UU.,Consumer Staples,S&P 500
+BIIB,Biogen,EE. UU.,Health Care,S&P 500
+BKNG,Booking Holdings,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+BKR,Baker Hughes,EE. UU.,Energy,S&P 500;Nasdaq-100
+BLK,BlackRock,EE. UU.,Financials,S&P 500
+BMY,Bristol Myers Squibb,EE. UU.,Health Care,S&P 500
+BNY,BNY Mellon,EE. UU.,Financials,S&P 500
+BR,Broadridge Financial Solutions,EE. UU.,Industrials,S&P 500
+BRK-B,Berkshire Hathaway,EE. UU.,Financials,S&P 500
+BRO,Brown & Brown,EE. UU.,Financials,S&P 500
+BSX,Boston Scientific,EE. UU.,Health Care,S&P 500
+BX,Blackstone Inc.,EE. UU.,Financials,S&P 500
+BXP,"BXP, Inc.",EE. UU.,Real Estate,S&P 500
+C,Citigroup,EE. UU.,Financials,S&P 500
+CAH,Cardinal Health,EE. UU.,Health Care,S&P 500
+CARR,Carrier Global,EE. UU.,Industrials,S&P 500
+CASY,Casey's,EE. UU.,Consumer Staples,S&P 500
+CAT,Caterpillar Inc.,EE. UU.,Industrials,S&P 500
+CB,Chubb Limited,EE. UU.,Financials,S&P 500
+CBOE,Cboe Global Markets,EE. UU.,Financials,S&P 500
+CBRE,CBRE Group,EE. UU.,Real Estate,S&P 500
+CCEP,Coca-Cola Europacific Partners,EE. UU.,Consumer Staples,Nasdaq-100
+CCI,Crown Castle,EE. UU.,Real Estate,S&P 500
+CCL,Carnival Corporation,EE. UU.,Consumer Discretionary,S&P 500
+CDNS,Cadence Design Systems,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+CDW,CDW Corporation,EE. UU.,Information Technology,S&P 500
+CEG,Constellation Energy,EE. UU.,Utilities,S&P 500;Nasdaq-100
+CF,CF Industries,EE. UU.,Materials,S&P 500
+CFG,Citizens Financial Group,EE. UU.,Financials,S&P 500
+CHD,Church & Dwight,EE. UU.,Consumer Staples,S&P 500
+CHRW,C.H. Robinson,EE. UU.,Industrials,S&P 500
+CHTR,Charter Communications,EE. UU.,Communication Services,S&P 500
+CI,Cigna,EE. UU.,Health Care,S&P 500
+CIEN,Ciena,EE. UU.,Information Technology,S&P 500
+CINF,Cincinnati Financial,EE. UU.,Financials,S&P 500
+CL,Colgate-Palmolive,EE. UU.,Consumer Staples,S&P 500
+CLX,Clorox,EE. UU.,Consumer Staples,S&P 500
+CMCSA,Comcast,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+CME,CME Group,EE. UU.,Financials,S&P 500
+CMG,Chipotle Mexican Grill,EE. UU.,Consumer Discretionary,S&P 500
+CMI,Cummins,EE. UU.,Industrials,S&P 500
+CMS,CMS Energy,EE. UU.,Utilities,S&P 500
+CNC,Centene Corporation,EE. UU.,Health Care,S&P 500
+CNP,CenterPoint Energy,EE. UU.,Utilities,S&P 500
+COF,Capital One,EE. UU.,Financials,S&P 500
+COHR,Coherent Corp.,EE. UU.,Information Technology,S&P 500
+COIN,Coinbase,EE. UU.,Financials,S&P 500
+COO,Cooper Companies (The),EE. UU.,Health Care,S&P 500
+COP,ConocoPhillips,EE. UU.,Energy,S&P 500
+COR,Cencora,EE. UU.,Health Care,S&P 500
+COST,Costco,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+CPAY,Corpay,EE. UU.,Financials,S&P 500
+CPRT,Copart,EE. UU.,Industrials,S&P 500;Nasdaq-100
+CPT,Camden Property Trust,EE. UU.,Real Estate,S&P 500
+CRH,CRH plc,EE. UU.,Materials,S&P 500
+CRL,Charles River Laboratories,EE. UU.,Health Care,S&P 500
+CRM,Salesforce,EE. UU.,Information Technology,S&P 500
+CRWD,CrowdStrike,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+CRWV,CoreWeave,EE. UU.,Technology,Nasdaq-100
+CSCO,Cisco,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+CSGP,CoStar Group,EE. UU.,Real Estate,S&P 500
+CSX,CSX Corporation,EE. UU.,Industrials,S&P 500;Nasdaq-100
+CTAS,Cintas,EE. UU.,Industrials,S&P 500;Nasdaq-100
+CTSH,Cognizant,EE. UU.,Information Technology,S&P 500
+CVNA,Carvana,EE. UU.,Consumer Discretionary,S&P 500
+CVS,CVS Health,EE. UU.,Health Care,S&P 500
+CVX,Chevron Corporation,EE. UU.,Energy,S&P 500
+D,Dominion Energy,EE. UU.,Utilities,S&P 500
+DAL,Delta Air Lines,EE. UU.,Industrials,S&P 500
+DASH,DoorDash,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+DD,DuPont,EE. UU.,Industrials,S&P 500
+DDOG,Datadog,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+DE,Deere & Company,EE. UU.,Industrials,S&P 500
+DECK,Deckers Brands,EE. UU.,Consumer Discretionary,S&P 500
+DELL,Dell Technologies,EE. UU.,Information Technology,S&P 500
+DG,Dollar General,EE. UU.,Consumer Staples,S&P 500
+DGX,Quest Diagnostics,EE. UU.,Health Care,S&P 500
+DHI,D. R. Horton,EE. UU.,Consumer Discretionary,S&P 500
+DHR,Danaher Corporation,EE. UU.,Health Care,S&P 500
+DIS,Walt Disney Company (The),EE. UU.,Communication Services,S&P 500
+DLR,Digital Realty,EE. UU.,Real Estate,S&P 500
+DLTR,Dollar Tree,EE. UU.,Consumer Staples,S&P 500
+DOC,Healthpeak Properties,EE. UU.,Real Estate,S&P 500
+DOV,Dover Corporation,EE. UU.,Industrials,S&P 500
+DOW,Dow Inc.,EE. UU.,Materials,S&P 500
+DPZ,Domino's,EE. UU.,Consumer Discretionary,S&P 500
+DRI,Darden Restaurants,EE. UU.,Consumer Discretionary,S&P 500
+DTE,DTE Energy,EE. UU.,Utilities,S&P 500
+DUK,Duke Energy,EE. UU.,Utilities,S&P 500
+DVA,DaVita,EE. UU.,Health Care,S&P 500
+DVN,Devon Energy,EE. UU.,Energy,S&P 500
+DXCM,Dexcom,EE. UU.,Health Care,S&P 500;Nasdaq-100
+EBAY,eBay Inc.,EE. UU.,Consumer Discretionary,S&P 500
+ECHO,EchoStar,EE. UU.,Communication Services,S&P 500
+ECL,Ecolab,EE. UU.,Materials,S&P 500
+ED,Consolidated Edison,EE. UU.,Utilities,S&P 500
+EFX,Equifax,EE. UU.,Industrials,S&P 500
+EG,Everest Group,EE. UU.,Financials,S&P 500
+EIX,Edison International,EE. UU.,Utilities,S&P 500
+EL,Estée Lauder Companies (The),EE. UU.,Consumer Staples,S&P 500
+ELV,Elevance Health,EE. UU.,Health Care,S&P 500
+EME,Emcor,EE. UU.,Industrials,S&P 500
+EMR,Emerson Electric,EE. UU.,Industrials,S&P 500
+EOG,EOG Resources,EE. UU.,Energy,S&P 500
+EQIX,Equinix,EE. UU.,Real Estate,S&P 500
+EQT,EQT Corporation,EE. UU.,Energy,S&P 500
+ERIE,Erie Indemnity,EE. UU.,Financials,S&P 500
+ES,Eversource Energy,EE. UU.,Utilities,S&P 500
+ESS,Essex Property Trust,EE. UU.,Real Estate,S&P 500
+ETN,Eaton Corporation,EE. UU.,Industrials,S&P 500
+ETR,Entergy,EE. UU.,Utilities,S&P 500
+EVRG,Evergy,EE. UU.,Utilities,S&P 500
+EW,Edwards Lifesciences,EE. UU.,Health Care,S&P 500
+EXC,Exelon,EE. UU.,Utilities,S&P 500;Nasdaq-100
+EXE,Expand Energy,EE. UU.,Energy,S&P 500
+EXPD,Expeditors International,EE. UU.,Industrials,S&P 500
+EXPE,Expedia Group,EE. UU.,Consumer Discretionary,S&P 500
+EXR,Extra Space Storage,EE. UU.,Real Estate,S&P 500
+F,Ford Motor Company,EE. UU.,Consumer Discretionary,S&P 500
+FANG,Diamondback Energy,EE. UU.,Energy,S&P 500;Nasdaq-100
+FAST,Fastenal,EE. UU.,Industrials,S&P 500;Nasdaq-100
+FCX,Freeport-McMoRan,EE. UU.,Materials,S&P 500
+FDS,FactSet,EE. UU.,Financials,S&P 500
+FDX,FedEx,EE. UU.,Industrials,S&P 500
+FDXF,FedEx Freight,EE. UU.,Industrials,S&P 500
+FE,FirstEnergy,EE. UU.,Utilities,S&P 500
+FER,Ferrovial,EE. UU.,Industrials,Nasdaq-100
+FERG,Ferguson Enterprises,EE. UU.,Industrials,S&P 500
+FFIV,"F5, Inc.",EE. UU.,Information Technology,S&P 500
+FICO,Fair Isaac,EE. UU.,Information Technology,S&P 500
+FIS,Fidelity National Information Services,EE. UU.,Financials,S&P 500
+FISV,Fiserv,EE. UU.,Financials,S&P 500
+FITB,Fifth Third Bancorp,EE. UU.,Financials,S&P 500
+FIX,Comfort Systems USA,EE. UU.,Industrials,S&P 500
+FLEX,Flex Ltd.,EE. UU.,Information Technology,S&P 500
+FOX,Fox Corporation (Class B),EE. UU.,Communication Services,S&P 500
+FOXA,Fox Corporation (Class A),EE. UU.,Communication Services,S&P 500
+FRT,Federal Realty Investment Trust,EE. UU.,Real Estate,S&P 500
+FSLR,First Solar,EE. UU.,Information Technology,S&P 500
+FTNT,Fortinet,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+FTV,Fortive,EE. UU.,Industrials,S&P 500
+GD,General Dynamics,EE. UU.,Industrials,S&P 500
+GDDY,GoDaddy,EE. UU.,Information Technology,S&P 500
+GE,GE Aerospace,EE. UU.,Industrials,S&P 500
+GEHC,GE HealthCare,EE. UU.,Health Care,S&P 500;Nasdaq-100
+GEN,Gen Digital,EE. UU.,Information Technology,S&P 500
+GEV,GE Vernova,EE. UU.,Industrials,S&P 500
+GILD,Gilead Sciences,EE. UU.,Health Care,S&P 500;Nasdaq-100
+GIS,General Mills,EE. UU.,Consumer Staples,S&P 500
+GL,Globe Life,EE. UU.,Financials,S&P 500
+GLW,Corning Inc.,EE. UU.,Information Technology,S&P 500
+GM,General Motors,EE. UU.,Consumer Discretionary,S&P 500
+GNRC,Generac,EE. UU.,Industrials,S&P 500
+GOOG,Alphabet Inc. (Class C),EE. UU.,Communication Services,S&P 500;Nasdaq-100
+GOOGL,Alphabet Inc. (Class A),EE. UU.,Communication Services,S&P 500;Nasdaq-100
+GPC,Genuine Parts Company,EE. UU.,Consumer Discretionary,S&P 500
+GPN,Global Payments,EE. UU.,Financials,S&P 500
+GRMN,Garmin,EE. UU.,Consumer Discretionary,S&P 500
+GS,Goldman Sachs,EE. UU.,Financials,S&P 500
+GWW,W. W. Grainger,EE. UU.,Industrials,S&P 500
+HAL,Halliburton,EE. UU.,Energy,S&P 500
+HAS,Hasbro,EE. UU.,Consumer Discretionary,S&P 500
+HBAN,Huntington Bancshares,EE. UU.,Financials,S&P 500
+HCA,HCA Healthcare,EE. UU.,Health Care,S&P 500
+HD,Home Depot (The),EE. UU.,Consumer Discretionary,S&P 500
+HIG,Hartford (The),EE. UU.,Financials,S&P 500
+HII,Huntington Ingalls Industries,EE. UU.,Industrials,S&P 500
+HLT,Hilton Worldwide,EE. UU.,Consumer Discretionary,S&P 500
+HON,Honeywell Technologies,EE. UU.,Industrials,S&P 500;Nasdaq-100
+HONA,Honeywell Aerospace,EE. UU.,Industrials,S&P 500;Nasdaq-100
+HOOD,Robinhood Markets,EE. UU.,Financials,S&P 500
+HPE,Hewlett Packard Enterprise,EE. UU.,Information Technology,S&P 500
+HPQ,HP Inc.,EE. UU.,Information Technology,S&P 500
+HRL,Hormel Foods,EE. UU.,Consumer Staples,S&P 500
+HSIC,Henry Schein,EE. UU.,Health Care,S&P 500
+HST,Host Hotels & Resorts,EE. UU.,Real Estate,S&P 500
+HSY,Hershey Company (The),EE. UU.,Consumer Staples,S&P 500
+HUBB,Hubbell Incorporated,EE. UU.,Industrials,S&P 500
+HUM,Humana,EE. UU.,Health Care,S&P 500
+HWM,Howmet Aerospace,EE. UU.,Industrials,S&P 500
+IBKR,Interactive Brokers,EE. UU.,Financials,S&P 500
+IBM,IBM,EE. UU.,Information Technology,S&P 500
+ICE,Intercontinental Exchange,EE. UU.,Financials,S&P 500
+IDXX,Idexx Laboratories,EE. UU.,Health Care,S&P 500;Nasdaq-100
+IEX,IDEX Corporation,EE. UU.,Industrials,S&P 500
+IFF,International Flavors & Fragrances,EE. UU.,Materials,S&P 500
+ILMN,"Illumina, Inc.",EE. UU.,Health Care,S&P 500
+INCY,Incyte,EE. UU.,Health Care,S&P 500
+INTC,Intel,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+INTU,Intuit,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+INVH,Invitation Homes,EE. UU.,Real Estate,S&P 500
+IP,International Paper,EE. UU.,Materials,S&P 500
+IQV,IQVIA,EE. UU.,Health Care,S&P 500
+IR,Ingersoll Rand,EE. UU.,Industrials,S&P 500
+IRM,Iron Mountain,EE. UU.,Real Estate,S&P 500
+ISRG,Intuitive Surgical,EE. UU.,Health Care,S&P 500;Nasdaq-100
+IT,Gartner,EE. UU.,Information Technology,S&P 500
+ITW,Illinois Tool Works,EE. UU.,Industrials,S&P 500
+IVZ,Invesco,EE. UU.,Financials,S&P 500
+J,Jacobs Solutions,EE. UU.,Industrials,S&P 500
+JBHT,J.B. Hunt,EE. UU.,Industrials,S&P 500
+JBL,Jabil,EE. UU.,Information Technology,S&P 500
+JCI,Johnson Controls,EE. UU.,Industrials,S&P 500
+JKHY,Jack Henry & Associates,EE. UU.,Financials,S&P 500
+JNJ,Johnson & Johnson,EE. UU.,Health Care,S&P 500
+JPM,JPMorgan Chase,EE. UU.,Financials,S&P 500
+KDP,Keurig Dr Pepper,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+KEY,KeyCorp,EE. UU.,Financials,S&P 500
+KEYS,Keysight Technologies,EE. UU.,Information Technology,S&P 500
+KHC,Kraft Heinz,EE. UU.,Consumer Staples,S&P 500
+KIM,Kimco Realty,EE. UU.,Real Estate,S&P 500
+KKR,KKR & Co.,EE. UU.,Financials,S&P 500
+KLAC,KLA Corporation,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+KMB,Kimberly-Clark,EE. UU.,Consumer Staples,S&P 500
+KMI,Kinder Morgan,EE. UU.,Energy,S&P 500
+KO,Coca-Cola Company (The),EE. UU.,Consumer Staples,S&P 500
+KR,Kroger,EE. UU.,Consumer Staples,S&P 500
+L,Loews Corporation,EE. UU.,Financials,S&P 500
+LDOS,Leidos,EE. UU.,Industrials,S&P 500
+LEN,Lennar,EE. UU.,Consumer Discretionary,S&P 500
+LH,Labcorp,EE. UU.,Health Care,S&P 500
+LHX,L3Harris,EE. UU.,Industrials,S&P 500
+LII,Lennox International,EE. UU.,Industrials,S&P 500
+LIN,Linde plc,EE. UU.,Materials,S&P 500;Nasdaq-100
+LITE,Lumentum,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+LLY,Lilly (Eli),EE. UU.,Health Care,S&P 500
+LMT,Lockheed Martin,EE. UU.,Industrials,S&P 500
+LNT,Alliant Energy,EE. UU.,Utilities,S&P 500
+LOW,Lowe's,EE. UU.,Consumer Discretionary,S&P 500
+LRCX,Lam Research,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+LULU,Lululemon Athletica,EE. UU.,Consumer Discretionary,S&P 500
+LUV,Southwest Airlines,EE. UU.,Industrials,S&P 500
+LVS,Las Vegas Sands,EE. UU.,Consumer Discretionary,S&P 500
+LYB,LyondellBasell,EE. UU.,Materials,S&P 500
+LYV,Live Nation Entertainment,EE. UU.,Communication Services,S&P 500
+MA,Mastercard,EE. UU.,Financials,S&P 500
+MAA,Mid-America Apartment Communities,EE. UU.,Real Estate,S&P 500
+MAR,Marriott International,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+MAS,Masco,EE. UU.,Industrials,S&P 500
+MCD,McDonald's,EE. UU.,Consumer Discretionary,S&P 500
+MCHP,Microchip Technology,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+MCK,McKesson,EE. UU.,Health Care,S&P 500
+MCO,Moody's Corporation,EE. UU.,Financials,S&P 500
+MDLZ,Mondelez International,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+MDT,Medtronic,EE. UU.,Health Care,S&P 500
+MELI,Mercado Libre,EE. UU.,Consumer Discretionary,Nasdaq-100
+MET,MetLife,EE. UU.,Financials,S&P 500
+META,Meta Platforms,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+MGM,MGM Resorts,EE. UU.,Consumer Discretionary,S&P 500
+MKC,McCormick & Company,EE. UU.,Consumer Staples,S&P 500
+MLM,Martin Marietta Materials,EE. UU.,Materials,S&P 500
+MMM,3M,EE. UU.,Industrials,S&P 500
+MNST,Monster Beverage,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+MO,Altria,EE. UU.,Consumer Staples,S&P 500
+MOS,Mosaic Company (The),EE. UU.,Materials,S&P 500
+MPC,Marathon Petroleum,EE. UU.,Energy,S&P 500
+MPWR,Monolithic Power Systems,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+MRK,Merck & Co.,EE. UU.,Health Care,S&P 500
+MRNA,Moderna,EE. UU.,Health Care,S&P 500;Nasdaq-100
+MRSH,Marsh McLennan,EE. UU.,Financials,S&P 500
+MRVL,Marvell Technology,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+MS,Morgan Stanley,EE. UU.,Financials,S&P 500
+MSCI,MSCI,EE. UU.,Financials,S&P 500
+MSFT,Microsoft,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+MSI,Motorola Solutions,EE. UU.,Information Technology,S&P 500
+MSTR,MicroStrategy,EE. UU.,Technology,Nasdaq-100
+MTB,M&T Bank,EE. UU.,Financials,S&P 500
+MTD,Mettler Toledo,EE. UU.,Health Care,S&P 500
+MU,Micron Technology,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+NBIS,Nebius Group,EE. UU.,Technology,Nasdaq-100
+NCLH,Norwegian Cruise Line Holdings,EE. UU.,Consumer Discretionary,S&P 500
+NDAQ,"Nasdaq, Inc.",EE. UU.,Financials,S&P 500
+NDSN,Nordson Corporation,EE. UU.,Industrials,S&P 500
+NEE,NextEra Energy,EE. UU.,Utilities,S&P 500
+NEM,Newmont,EE. UU.,Materials,S&P 500
+NFLX,Netflix,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+NI,NiSource,EE. UU.,Utilities,S&P 500
+NKE,"Nike, Inc.",EE. UU.,Consumer Discretionary,S&P 500
+NOC,Northrop Grumman,EE. UU.,Industrials,S&P 500
+NOW,ServiceNow,EE. UU.,Information Technology,S&P 500
+NRG,NRG Energy,EE. UU.,Utilities,S&P 500
+NSC,Norfolk Southern,EE. UU.,Industrials,S&P 500
+NTAP,NetApp,EE. UU.,Information Technology,S&P 500
+NTRS,Northern Trust,EE. UU.,Financials,S&P 500
+NUE,Nucor,EE. UU.,Materials,S&P 500
+NVDA,Nvidia,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+NVR,"NVR, Inc.",EE. UU.,Consumer Discretionary,S&P 500
+NWS,News Corp (Class B),EE. UU.,Communication Services,S&P 500
+NWSA,News Corp (Class A),EE. UU.,Communication Services,S&P 500
+NXPI,NXP Semiconductors,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+O,Realty Income,EE. UU.,Real Estate,S&P 500
+ODFL,Old Dominion,EE. UU.,Industrials,S&P 500;Nasdaq-100
+OKE,Oneok,EE. UU.,Energy,S&P 500
+OKTA,"Okta, Inc.",EE. UU.,Information Technology,S&P 500
+OMC,Omnicom Group,EE. UU.,Communication Services,S&P 500
+ON,ON Semiconductor,EE. UU.,Information Technology,S&P 500
+ORCL,Oracle Corporation,EE. UU.,Information Technology,S&P 500
+ORLY,O'Reilly Automotive,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+OTIS,Otis Worldwide,EE. UU.,Industrials,S&P 500
+OXY,Occidental Petroleum,EE. UU.,Energy,S&P 500
+P,Everpure,EE. UU.,Information Technology,S&P 500
+PANW,Palo Alto Networks,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+PAYX,Paychex,EE. UU.,Industrials,S&P 500;Nasdaq-100
+PCAR,Paccar,EE. UU.,Industrials,S&P 500;Nasdaq-100
+PCG,PG&E Corporation,EE. UU.,Utilities,S&P 500
+PDD,PDD Holdings,EE. UU.,Technology,Nasdaq-100
+PEG,Public Service Enterprise Group,EE. UU.,Utilities,S&P 500
+PEP,PepsiCo,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+PFE,Pfizer,EE. UU.,Health Care,S&P 500
+PFG,Principal Financial Group,EE. UU.,Financials,S&P 500
+PG,Procter & Gamble,EE. UU.,Consumer Staples,S&P 500
+PGR,Progressive Corporation,EE. UU.,Financials,S&P 500
+PH,Parker Hannifin,EE. UU.,Industrials,S&P 500
+PHM,PulteGroup,EE. UU.,Consumer Discretionary,S&P 500
+PKG,Packaging Corporation of America,EE. UU.,Materials,S&P 500
+PLD,Prologis,EE. UU.,Real Estate,S&P 500
+PLTR,Palantir Technologies,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+PM,Philip Morris International,EE. UU.,Consumer Staples,S&P 500
+PNC,PNC Financial Services,EE. UU.,Financials,S&P 500
+PNR,Pentair,EE. UU.,Industrials,S&P 500
+PNW,Pinnacle West Capital,EE. UU.,Utilities,S&P 500
+PODD,Insulet Corporation,EE. UU.,Health Care,S&P 500
+PPG,PPG Industries,EE. UU.,Materials,S&P 500
+PPL,PPL Corporation,EE. UU.,Utilities,S&P 500
+PRU,Prudential Financial,EE. UU.,Financials,S&P 500
+PSA,Public Storage,EE. UU.,Real Estate,S&P 500
+PSX,Phillips 66,EE. UU.,Energy,S&P 500
+PTC,PTC Inc.,EE. UU.,Information Technology,S&P 500
+PWR,Quanta Services,EE. UU.,Industrials,S&P 500
+PYPL,PayPal,EE. UU.,Financials,S&P 500;Nasdaq-100
+Q,Qnity Electronics,EE. UU.,Information Technology,S&P 500
+QCOM,Qualcomm,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+RCL,Royal Caribbean Group,EE. UU.,Consumer Discretionary,S&P 500
+RDDT,Reddit,EE. UU.,Communication Services,S&P 500
+REG,Regency Centers,EE. UU.,Real Estate,S&P 500
+REGN,Regeneron Pharmaceuticals,EE. UU.,Health Care,S&P 500;Nasdaq-100
+RF,Regions Financial Corporation,EE. UU.,Financials,S&P 500
+RJF,Raymond James Financial,EE. UU.,Financials,S&P 500
+RKLB,Rocket Lab,EE. UU.,Industrials,Nasdaq-100
+RL,Ralph Lauren Corporation,EE. UU.,Consumer Discretionary,S&P 500
+RMD,ResMed,EE. UU.,Health Care,S&P 500
+ROK,Rockwell Automation,EE. UU.,Industrials,S&P 500
+ROL,"Rollins, Inc.",EE. UU.,Industrials,S&P 500
+ROP,Roper Technologies,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+ROST,Ross Stores,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+RSG,Republic Services,EE. UU.,Industrials,S&P 500
+RTX,RTX Corporation,EE. UU.,Industrials,S&P 500
+RVTY,Revvity,EE. UU.,Health Care,S&P 500
+SBAC,SBA Communications,EE. UU.,Real Estate,S&P 500
+SBUX,Starbucks,EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+SCHW,Charles Schwab Corporation,EE. UU.,Financials,S&P 500
+SHOP,Shopify,EE. UU.,Technology,Nasdaq-100
+SHW,Sherwin-Williams,EE. UU.,Materials,S&P 500
+SJM,J.M. Smucker Company (The),EE. UU.,Consumer Staples,S&P 500
+SKYD,Skydance,EE. UU.,Communication Services,S&P 500
+SLB,Schlumberger,EE. UU.,Energy,S&P 500
+SMCI,Supermicro,EE. UU.,Information Technology,S&P 500
+SNA,Snap-on,EE. UU.,Industrials,S&P 500
+SNDK,Sandisk,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+SNPS,Synopsys,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+SO,Southern Company,EE. UU.,Utilities,S&P 500
+SOLV,Solventum,EE. UU.,Health Care,S&P 500
+SPCX,SpaceX,EE. UU.,Telecommunications,Nasdaq-100
+SPG,Simon Property Group,EE. UU.,Real Estate,S&P 500
+SPGI,S&P Global,EE. UU.,Financials,S&P 500
+SRE,Sempra,EE. UU.,Utilities,S&P 500
+STE,Steris,EE. UU.,Health Care,S&P 500
+STLD,Steel Dynamics,EE. UU.,Materials,S&P 500
+STT,State Street Corporation,EE. UU.,Financials,S&P 500
+STX,Seagate Technology,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+STZ,Constellation Brands,EE. UU.,Consumer Staples,S&P 500
+SW,Smurfit Westrock,EE. UU.,Materials,S&P 500
+SWK,Stanley Black & Decker,EE. UU.,Industrials,S&P 500
+SWKS,Skyworks Solutions,EE. UU.,Information Technology,S&P 500
+SYF,Synchrony Financial,EE. UU.,Financials,S&P 500
+SYK,Stryker Corporation,EE. UU.,Health Care,S&P 500
+SYY,Sysco,EE. UU.,Consumer Staples,S&P 500
+T,AT&T,EE. UU.,Communication Services,S&P 500
+TDG,TransDigm Group,EE. UU.,Industrials,S&P 500
+TDY,Teledyne Technologies,EE. UU.,Information Technology,S&P 500
+TECH,Bio-Techne,EE. UU.,Health Care,S&P 500
+TEL,TE Connectivity,EE. UU.,Information Technology,S&P 500
+TER,Teradyne,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+TFC,Truist Financial,EE. UU.,Financials,S&P 500
+TGT,Target Corporation,EE. UU.,Consumer Staples,S&P 500
+TJX,TJX Companies,EE. UU.,Consumer Discretionary,S&P 500
+TKO,TKO Group Holdings,EE. UU.,Communication Services,S&P 500
+TMO,Thermo Fisher Scientific,EE. UU.,Health Care,S&P 500
+TMUS,T-Mobile US,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+TPL,Texas Pacific Land Corporation,EE. UU.,Energy,S&P 500
+TPR,"Tapestry, Inc.",EE. UU.,Consumer Discretionary,S&P 500
+TRGP,Targa Resources,EE. UU.,Energy,S&P 500
+TRI,Thomson Reuters,EE. UU.,Technology,Nasdaq-100
+TRMB,Trimble Inc.,EE. UU.,Information Technology,S&P 500
+TROW,T. Rowe Price,EE. UU.,Financials,S&P 500
+TRV,Travelers Companies (The),EE. UU.,Financials,S&P 500
+TSCO,Tractor Supply,EE. UU.,Consumer Discretionary,S&P 500
+TSLA,"Tesla, Inc.",EE. UU.,Consumer Discretionary,S&P 500;Nasdaq-100
+TSN,Tyson Foods,EE. UU.,Consumer Staples,S&P 500
+TT,Trane Technologies,EE. UU.,Industrials,S&P 500
+TTWO,Take-Two Interactive,EE. UU.,Communication Services,S&P 500;Nasdaq-100
+TWLO,Twilio,EE. UU.,Information Technology,S&P 500
+TXN,Texas Instruments,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+TXT,Textron,EE. UU.,Industrials,S&P 500
+TYL,Tyler Technologies,EE. UU.,Information Technology,S&P 500
+UAL,United Airlines Holdings,EE. UU.,Industrials,S&P 500
+UBER,Uber,EE. UU.,Industrials,S&P 500
+UDR,"UDR, Inc.",EE. UU.,Real Estate,S&P 500
+UHS,Universal Health Services,EE. UU.,Health Care,S&P 500
+ULTA,Ulta Beauty,EE. UU.,Consumer Discretionary,S&P 500
+UNH,UnitedHealth Group,EE. UU.,Health Care,S&P 500
+UNP,Union Pacific Corporation,EE. UU.,Industrials,S&P 500
+UPS,United Parcel Service,EE. UU.,Industrials,S&P 500
+URI,United Rentals,EE. UU.,Industrials,S&P 500
+USB,U.S. Bancorp,EE. UU.,Financials,S&P 500
+V,Visa Inc.,EE. UU.,Financials,S&P 500
+VEEV,Veeva Systems,EE. UU.,Health Care,S&P 500
+VICI,Vici Properties,EE. UU.,Real Estate,S&P 500
+VLO,Valero Energy,EE. UU.,Energy,S&P 500
+VLTO,Veralto,EE. UU.,Industrials,S&P 500
+VMC,Vulcan Materials Company,EE. UU.,Materials,S&P 500
+VMRK,Vivmark Residential,EE. UU.,Real Estate,S&P 500
+VRSK,Verisk Analytics,EE. UU.,Industrials,S&P 500
+VRSN,Verisign,EE. UU.,Information Technology,S&P 500
+VRT,Vertiv,EE. UU.,Industrials,S&P 500
+VRTX,Vertex Pharmaceuticals,EE. UU.,Health Care,S&P 500;Nasdaq-100
+VST,Vistra Corp.,EE. UU.,Utilities,S&P 500
+VTR,Ventas,EE. UU.,Real Estate,S&P 500
+VTRS,Viatris,EE. UU.,Health Care,S&P 500
+VYLR,Vylor,EE. UU.,Consumer Staples,S&P 500
+VZ,Verizon,EE. UU.,Communication Services,S&P 500
+WAB,Wabtec,EE. UU.,Industrials,S&P 500
+WAT,Waters Corporation,EE. UU.,Health Care,S&P 500
+WDAY,"Workday, Inc.",EE. UU.,Information Technology,S&P 500;Nasdaq-100
+WDC,Western Digital,EE. UU.,Information Technology,S&P 500;Nasdaq-100
+WEC,WEC Energy Group,EE. UU.,Utilities,S&P 500
+WELL,Welltower,EE. UU.,Real Estate,S&P 500
+WFC,Wells Fargo,EE. UU.,Financials,S&P 500
+WM,Waste Management,EE. UU.,Industrials,S&P 500
+WMB,Williams Companies,EE. UU.,Energy,S&P 500
+WMT,Walmart,EE. UU.,Consumer Staples,S&P 500;Nasdaq-100
+WRB,W. R. Berkley Corporation,EE. UU.,Financials,S&P 500
+WSM,"Williams-Sonoma, Inc.",EE. UU.,Consumer Discretionary,S&P 500
+WST,West Pharmaceutical Services,EE. UU.,Health Care,S&P 500
+WTW,Willis Towers Watson,EE. UU.,Financials,S&P 500
+WY,Weyerhaeuser,EE. UU.,Real Estate,S&P 500
+WYNN,Wynn Resorts,EE. UU.,Consumer Discretionary,S&P 500
+XEL,Xcel Energy,EE. UU.,Utilities,S&P 500;Nasdaq-100
+XOM,ExxonMobil,EE. UU.,Energy,S&P 500
+XYL,Xylem Inc.,EE. UU.,Industrials,S&P 500
+XYZ,"Block, Inc.",EE. UU.,Financials,S&P 500
+YUM,Yum! Brands,EE. UU.,Consumer Discretionary,S&P 500
+ZBH,Zimmer Biomet,EE. UU.,Health Care,S&P 500
+ZBRA,Zebra Technologies,EE. UU.,Information Technology,S&P 500
+ZTS,Zoetis,EE. UU.,Health Care,S&P 500
+A2A.MI,A2A,Europa,Utilities,FTSE MIB
+ABI.BR,Anheuser-Busch InBev,Europa,Consumer Staples,Euro Stoxx 50
+ABN.AS,ABN AMRO,Europa,Financials,AEX
+AC.PA,Accor,Europa,Consumer Services,CAC 40
+ACA.PA,Crédit Agricole,Europa,Financial Services,CAC 40
+ACS.MC,ACS,Europa,Construction,IBEX 35
+ACX.MC,Acerinox,Europa,Steel,IBEX 35
+AD.AS,Ahold Delhaize,Europa,Consumer Staples,AEX;Euro Stoxx 50
+ADS.DE,Adidas,Europa,Apparel,DAX;Euro Stoxx 50
+ADYEN.AS,Adyen,Europa,Industrials,AEX;Euro Stoxx 50
+AENA.MC,AENA,Europa,Aviation,IBEX 35
+AGN.AS,Aegon,Europa,Financials,AEX
+AI.PA,Air Liquide,Europa,Basic Materials,CAC 40;Euro Stoxx 50
+AIR.PA,Airbus,Europa,Aerospace & Defence,DAX;CAC 40;Euro Stoxx 50
+AKZA.AS,AkzoNobel,Europa,Basic Materials,AEX
+ALV.DE,Allianz,Europa,Financial Services,DAX;Euro Stoxx 50
+AMP.MI,Amplifon,Europa,Health Care,FTSE MIB
+AMS.MC,Amadeus IT Group,Europa,Tourism,IBEX 35
+ANA.MC,Acciona,Europa,Construction,IBEX 35
+ANE.MC,Acciona Energía,Europa,Energy,IBEX 35
+ARGX.BR,Argenx,Europa,Health Care,Euro Stoxx 50
+ASM.AS,ASM International,Europa,Technology,AEX
+ASML.AS,ASML Holding,Europa,Technology,AEX;Euro Stoxx 50
+ASRNL.AS,ASR Nederland,Europa,Financials,AEX
+AVIO.MI,Avio,Europa,Aerospace,FTSE MIB
+AZM.MI,Azimut,Europa,Financial Services,FTSE MIB
+BAMI.MI,Banco BPM,Europa,Banks,FTSE MIB
+BAS.DE,BASF,Europa,Chemicals,DAX;Euro Stoxx 50
+BAYN.DE,Bayer,Europa,Pharmaceuticals,DAX;Euro Stoxx 50
+BBVA.MC,BBVA,Europa,Financial Services,IBEX 35;Euro Stoxx 50
+BC.MI,Brunello Cucinelli,Europa,Consumer Products and Services,FTSE MIB
+BEI.DE,Beiersdorf,Europa,Consumer goods,DAX
+BESI.AS,BE Semiconductors,Europa,Technology,AEX
+BGN.MI,Banca Generali,Europa,Banks,FTSE MIB
+BKT.MC,Bankinter,Europa,Financial Services,IBEX 35
+BMED.MI,Banca Mediolanum,Europa,Financial Services,FTSE MIB
+BMPS.MI,Banca Monte dei Paschi di Siena,Europa,Banks,FTSE MIB
+BMW.DE,BMW,Europa,Automotive,DAX;Euro Stoxx 50
+BN.PA,Danone,Europa,Consumer Defensive,CAC 40;Euro Stoxx 50
+BNP.PA,BNP Paribas,Europa,Financial Services,CAC 40;Euro Stoxx 50
+BNR.DE,Brenntag,Europa,Distribution,DAX
+BPE.MI,BPER Banca,Europa,Banks,FTSE MIB
+BVI.PA,Bureau Veritas,Europa,Industrials,CAC 40
+BZU.MI,Buzzi,Europa,Construction and Materials,FTSE MIB
+CA.PA,Carrefour,Europa,Consumer Defensive,CAC 40
+CABK.MC,CaixaBank,Europa,Financial Services,IBEX 35
+CAP.PA,Capgemini,Europa,Technology,CAC 40
+CBK.DE,Commerzbank,Europa,Financial Services,DAX
+CLNX.MC,Cellnex Telecom,Europa,Telecommunications,IBEX 35
+COL.MC,Inmobiliaria Colonial,Europa,Real Estate,IBEX 35
+CON.DE,Continental,Europa,Automotive,DAX
+CPR.MI,Campari,Europa,"Food, Beverage and Tobacco",FTSE MIB
+CS.PA,Axa,Europa,Financial Services,CAC 40;Euro Stoxx 50
+DB1.DE,Deutsche Börse,Europa,Financial Services,DAX;Euro Stoxx 50
+DBK.DE,Deutsche Bank,Europa,Financial Services,DAX;Euro Stoxx 50
+DG.PA,Vinci,Europa,Industrials,CAC 40;Euro Stoxx 50
+DHL.DE,Deutsche Post,Europa,Logistics,DAX;Euro Stoxx 50
+DSFIR.AS,DSM Firmenich AG,Europa,Consumer Staples,AEX
+DSY.PA,Dassault Systèmes,Europa,Technology,CAC 40
+DTE.DE,Deutsche Telekom,Europa,Telecommunication,DAX;Euro Stoxx 50
+DTG.DE,Daimler Truck,Europa,Automotive,DAX
+EL.PA,EssilorLuxottica,Europa,Healthcare,CAC 40;Euro Stoxx 50
+ELE.MC,Endesa,Europa,Energy,IBEX 35
+EN.PA,Bouygues,Europa,Industrials,CAC 40
+ENEL.MI,Enel,Europa,Utilities,FTSE MIB;Euro Stoxx 50
+ENG.MC,Enagás,Europa,Energy,IBEX 35
+ENGI.PA,Engie,Europa,Utilities,CAC 40;Euro Stoxx 50
+ENI.MI,Eni,Europa,Energy,FTSE MIB;Euro Stoxx 50
+ENR.DE,Siemens Energy,Europa,Energy technology,DAX;Euro Stoxx 50
+ENX.PA,Euronext,Europa,Financial Services,CAC 40
+EOAN.DE,E.ON,Europa,Utilities,DAX
+ERF.PA,Eurofins Scientific,Europa,Healthcare,CAC 40
+EXO.AS,Exor,Europa,Financials,AEX
+FBK.MI,FinecoBank,Europa,Banks,FTSE MIB
+FCT.MI,Fincantieri,Europa,Shipbuilding,FTSE MIB
+FDR.MC,Fluidra,Europa,Manufacturing,IBEX 35
+FER.MC,Ferrovial,Europa,Infrastructure,IBEX 35
+FGR.PA,Eiffage,Europa,Industrials,CAC 40
+FME.DE,Fresenius Medical Care,Europa,Healthcare,DAX
+FRE.DE,Fresenius,Europa,Healthcare,DAX
+G.MI,Generali,Europa,Insurance,FTSE MIB
+G1A.DE,GEA Group,Europa,Mechanical Engineering,DAX
+G24.DE,Scout24,Europa,E-Commerce,DAX
+GLE.PA,Société Générale,Europa,Financial Services,CAC 40
+GRF.MC,Grifols,Europa,Pharmaceuticals,IBEX 35
+HEI.DE,Heidelberg Materials,Europa,Construction Materials,DAX
+HEIA.AS,Heineken,Europa,Consumer Staples,AEX
+HEN3.DE,Henkel,Europa,Consumer Goods,DAX
+HER.MI,Hera,Europa,Utilities,FTSE MIB
+HNR1.DE,Hannover Re,Europa,Insurance,DAX
+HO.PA,Thales,Europa,Industrials,CAC 40
+IAG.MC,International Airlines Group,Europa,Aviation,IBEX 35
+IBE.MC,Iberdrola,Europa,Energy,IBEX 35;Euro Stoxx 50
+IDR.MC,Indra,Europa,Information Technology,IBEX 35
+IFX.DE,Infineon Technologies,Europa,Technology,DAX;Euro Stoxx 50
+IG.MI,Italgas,Europa,Utilities,FTSE MIB
+IMCD.AS,IMCD,Europa,Basic Materials,AEX
+INGA.AS,ING Group,Europa,Financials,AEX;Euro Stoxx 50
+INW.MI,INWIT,Europa,Telecommunications,FTSE MIB
+ISP.MI,Intesa Sanpaolo,Europa,Banks,FTSE MIB;Euro Stoxx 50
+ITX.MC,Inditex,Europa,Textile,IBEX 35;Euro Stoxx 50
+KER.PA,Kering,Europa,Consumer Cyclical,CAC 40
+KPN.AS,KPN,Europa,Telecommunications,AEX
+LDO.MI,Leonardo,Europa,Industrial Goods and Services,FTSE MIB
+LOG.MC,Logista,Europa,Logistics,IBEX 35
+LR.PA,Legrand,Europa,Industrials,CAC 40
+LTMC.MI,Lottomatica Group,Europa,Gambling,FTSE MIB
+MAP.MC,Mapfre,Europa,Insurance,IBEX 35
+MB.MI,Mediobanca,Europa,Banks,FTSE MIB
+MBG.DE,Mercedes-Benz Group,Europa,Automotive,DAX;Euro Stoxx 50
+MC.PA,LVMH,Europa,Consumer Cyclical,CAC 40;Euro Stoxx 50
+ML.PA,Michelin,Europa,Industrials,CAC 40
+MONC.MI,Moncler,Europa,Consumer Products and Services,FTSE MIB
+MRK.DE,Merck,Europa,Pharmaceuticals,DAX
+MRL.MC,Merlin Properties,Europa,Real Estate,IBEX 35
+MT.AS,ArcelorMittal,Europa,Basic Materials,CAC 40;AEX
+MTS.MC,ArcelorMittal,Europa,Steel,IBEX 35
+MTX.DE,MTU Aero Engines,Europa,Aerospace & Defence,DAX
+MUV2.DE,Munich Re,Europa,Financial Services,DAX;Euro Stoxx 50
+NDA-FI.HE,Nordea,Europa,Financials,Euro Stoxx 50
+NEXI.MI,Nexi,Europa,Industrial Goods and Services,FTSE MIB
+NN.AS,NN Group,Europa,Financials,AEX
+NOKIA.HE,Nokia,Europa,Information Technology,Euro Stoxx 50
+NTGY.MC,Naturgy,Europa,Energy,IBEX 35
+OR.PA,L'Oréal,Europa,Consumer Defensive,CAC 40;Euro Stoxx 50
+ORA.PA,Orange,Europa,Communication Services,CAC 40
+PAH3.DE,Porsche SE,Europa,Automotive,DAX
+PHIA.AS,Philips,Europa,Health Care,AEX
+PIRC.MI,Pirelli & C.,Europa,Automobiles and Parts,FTSE MIB
+PRX.AS,Prosus,Europa,Technology,AEX;Euro Stoxx 50
+PRY.MI,Prysmian,Europa,Industrial Goods and Services,FTSE MIB
+PST.MI,Poste italiane,Europa,Financial Services,FTSE MIB
+PUB.PA,Publicis,Europa,Communication Services,CAC 40
+PUIG.MC,Puig,Europa,Clothes and Cosmetics,IBEX 35
+QIA.DE,Qiagen,Europa,Biotech,DAX
+RACE.MI,Ferrari,Europa,Automobiles and Parts,FTSE MIB;Euro Stoxx 50
+RAND.AS,Randstad,Europa,Industrials,AEX
+RED.MC,Redeia Corporación,Europa,Energy,IBEX 35
+REN.AS,RELX,Europa,Consumer Discretionary,AEX
+REP.MC,Repsol,Europa,Oil and Gas,IBEX 35
+RHM.DE,Rheinmetall,Europa,Aerospace & Defence,DAX;Euro Stoxx 50
+RI.PA,Pernod Ricard,Europa,Consumer Defensive,CAC 40
+RMS.PA,Hermès,Europa,Consumer Cyclical,CAC 40;Euro Stoxx 50
+RNO.PA,Renault,Europa,Consumer Cyclical,CAC 40
+ROVI.MC,Laboratorios Rovi [es],Europa,Pharmaceuticals,IBEX 35
+RWE.DE,RWE,Europa,Utilities,DAX
+SAB.MC,Banco Sabadell,Europa,Financial Services,IBEX 35
+SAF.PA,Safran,Europa,Industrials,CAC 40;Euro Stoxx 50
+SAN.MC,Santander,Europa,Financial Services,IBEX 35;Euro Stoxx 50
+SAN.PA,Sanofi,Europa,Healthcare,CAC 40;Euro Stoxx 50
+SAP.DE,SAP,Europa,Technology,DAX;Euro Stoxx 50
+SCYR.MC,Sacyr,Europa,Construction,IBEX 35
+SGO.PA,Saint-Gobain,Europa,Industrials,CAC 40;Euro Stoxx 50
+SHELL.AS,Shell plc,Europa,Energy,AEX
+SHL.DE,Siemens Healthineers,Europa,Medical Equipment,DAX
+SIE.DE,Siemens,Europa,Industrials,DAX;Euro Stoxx 50
+SLR.MC,Solaria,Europa,Solar Energy,IBEX 35
+SPM.MI,Saipem,Europa,Energy,FTSE MIB
+SRG.MI,Snam,Europa,Energy,FTSE MIB
+STLAM.MI,Stellantis,Europa,Automobiles and Parts,FTSE MIB
+STLAP.PA,Stellantis,Europa,Consumer Cyclical,CAC 40
+STMMI.MI,STMicroelectronics,Europa,Technology,FTSE MIB
+STMPA.PA,STMicroelectronics,Europa,Technology,CAC 40
+SU.PA,Schneider Electric,Europa,Industrials,CAC 40;Euro Stoxx 50
+SY1.DE,Symrise,Europa,Chemicals,DAX
+TEF.MC,Telefónica,Europa,Telecommunications,IBEX 35
+TEN.MI,Tenaris,Europa,Energy,FTSE MIB
+TIT.MI,Telecom Italia,Europa,Telecommunications,FTSE MIB
+TPRO.MI,Technoprobe,Europa,Technology,FTSE MIB
+TRN.MI,Terna,Europa,Utilities,FTSE MIB
+TTE.PA,TotalEnergies,Europa,Energy,CAC 40;Euro Stoxx 50
+UCG.MI,UniCredit,Europa,Banks,FTSE MIB;Euro Stoxx 50
+UMG.AS,Universal Music Group,Europa,Consumer Discretionary,AEX
+UNA.AS,Unilever,Europa,Consumer Staples,AEX
+UNI.MC,Unicaja,Europa,Financial Services,IBEX 35
+UNI.MI,Unipol,Europa,Insurance,FTSE MIB
+URW.PA,Unibail-Rodamco-Westfield,Europa,Real Estate,CAC 40
+VIE.PA,Veolia,Europa,Industrials,CAC 40
+VNA.DE,Vonovia,Europa,Real Estate,DAX
+VOW3.DE,Volkswagen Group,Europa,Automotive,DAX
+WKL.AS,Wolters Kluwer,Europa,Consumer Discretionary,AEX
+ZAL.DE,Zalando,Europa,E-Commerce,DAX

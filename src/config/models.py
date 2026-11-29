@@ -206,6 +206,64 @@ class RegimeStrategyConfig(_Strict):
         return self
 
 
+class VcpMarketConfig(_Strict):
+    """Horario de un mercado del universo VCP: antes del cierre se descarta la vela del día por incompleta."""
+
+    exchange_tz: str
+    session_close: str = Field(pattern=r"^\d{2}:\d{2}$")
+
+
+class VcpScreenConfig(_Strict):
+    """Screening de patrones de contracción de volatilidad (VCP, Minervini) sobre un universo de acciones en CSV.
+
+    Trend Template + detección de contracciones sobre velas diarias. Ver src/quant/vcp.py y estrategias/vcp.md.
+    """
+
+    name: str = "Candidatos VCP"
+    universe: str = Field("estrategias/vcp_universo.csv", description="CSV con columnas ticker,nombre,mercado,sector,indices")
+    history_period: str = Field("2y", description="Hacen falta al menos 222 sesiones (SMA200 y su pendiente)")
+    markets: dict[str, VcpMarketConfig] = Field(default_factory=lambda: {
+        "EE. UU.": VcpMarketConfig(exchange_tz="America/New_York", session_close="16:30"),
+        "Europa": VcpMarketConfig(exchange_tz="Europe/Berlin", session_close="17:45"),
+    }, description="La fuerza relativa se mide dentro de cada mercado")
+    sma_short: int = Field(50, ge=5)
+    sma_mid: int = Field(150, ge=10)
+    sma_long: int = Field(200, ge=20)
+    sma_long_slope_days: int = Field(22, ge=1, description="La SMA larga debe estar más alta que hace N sesiones")
+    min_above_low_pct: float = Field(30.0, ge=0, description="Cierre al menos este % sobre el mínimo de 52 semanas")
+    max_below_high_pct: float = Field(25.0, ge=0, le=100, description="Cierre como mucho este % bajo el máximo de 52 semanas")
+    rs_min_percentile: float = Field(70.0, ge=0, le=100, description="Percentil mínimo de fuerza relativa dentro de su mercado")
+    min_avg_turnover: float = Field(5_000_000, ge=0, description="Negociación media diaria mínima (precio × volumen, divisa local)")
+    swing_window: int = Field(5, ge=2, description="Sesiones a cada lado para confirmar un máximo o mínimo de giro")
+    base_min_sessions: int = Field(20, ge=5)
+    base_max_sessions: int = Field(130, ge=20)
+    min_contractions: int = Field(2, ge=2)
+    max_contractions: int = Field(6, ge=2)
+    min_depth_pct: float = Field(2.0, ge=0, description="Retrocesos menores se consideran ruido dentro de la contracción")
+    contraction_ratio_max: float = Field(0.9, gt=0, le=1, description="Cada contracción como mucho este múltiplo de la anterior")
+    max_first_depth_pct: float = Field(35.0, gt=0)
+    max_last_depth_pct: float = Field(10.0, gt=0)
+    require_volume_dryup: bool = Field(True, description="Volumen medio de la última contracción < el de la primera")
+    near_pivot_pct: float = Field(5.0, gt=0, description="'Cerca del pivote' si el cierre está como mucho este % por debajo")
+    max_extended_pct: float = Field(5.0, gt=0, description="Tras la ruptura, 'extendida' si el cierre supera el pivote en más de este %")
+    breakout_lookback: int = Field(5, ge=1, description="Sesiones hacia atrás en las que se buscan rupturas recientes")
+    breakout_volume_ratio: float = Field(1.4, gt=0, description="Ruptura confirmada si el volumen supera este múltiplo de la media")
+    vol_short: int = Field(10, ge=2)
+    vol_long: int = Field(50, ge=10)
+    chart_sessions: int = Field(160, ge=40)
+    enabled: bool = True
+
+    @model_validator(mode="after")
+    def _check(self) -> VcpScreenConfig:
+        if not self.sma_short < self.sma_mid < self.sma_long:
+            raise ValueError("debe cumplirse sma_short < sma_mid < sma_long")
+        if self.max_last_depth_pct > self.max_first_depth_pct:
+            raise ValueError("max_last_depth_pct no puede superar max_first_depth_pct")
+        if self.min_contractions > self.max_contractions or self.base_min_sessions >= self.base_max_sessions:
+            raise ValueError("revisa min/max_contractions y base_min/max_sessions")
+        return self
+
+
 class ProfileConfig(_Strict):
     """Informe con nombre sobre un subconjunto de activos. Varios perfiles comparten datos, búsquedas y análisis."""
 
@@ -225,6 +283,7 @@ class AppConfig(_Strict):
     profiles: dict[str, ProfileConfig] = Field(default_factory=dict)
     strategies: dict[str, TrendStrategyConfig] = Field(default_factory=dict)
     regime_strategies: dict[str, RegimeStrategyConfig] = Field(default_factory=dict)
+    vcp_screen: VcpScreenConfig | None = None
 
     @field_validator("assets")
     @classmethod
