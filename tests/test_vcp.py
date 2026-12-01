@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 
 from src.config.models import VcpScreenConfig
-from src.market.service import OhlcResult
+from src.core.errors import MarketDataError
+from src.market.service import OhlcResult, PriceResult
 from src.quant.vcp import VcpParams, classify, decreasing_tail, find_pattern, rs_percentiles, swing_points, trend_template
 from src.quant.vcp_snapshot import build_vcp_screen, load_latest, load_universe, save_result, write_csv
 
@@ -161,8 +162,13 @@ class FakePrices:
 class FakeService:
     prices = FakePrices()
 
-    def __init__(self, data):
-        self.data = data
+    def __init__(self, data, fx=None):
+        self.data, self.fx = data, fx or {}
+
+    def get_close(self, ticker):
+        if ticker not in self.fx:
+            raise MarketDataError(f"sin {ticker}")
+        return PriceResult(pd.Series([self.fx[ticker]], index=pd.to_datetime(["2030-01-02"])))
 
     def get_ohlcv_many(self, tickers, period):
         found = {t: OhlcResult(self.data[t]) for t in tickers if t in self.data}
@@ -244,3 +250,31 @@ def test_site_page_shows_candidates_with_chart_and_reasons(tmp_path):
     assert "Vcp Corp" in page and "Cerca del pivote" in page and "Ruptura" in page
     assert page.count('class="tchart"') == 2  # un gráfico por candidato
     assert "medias desordenadas" in page  # el motivo de la descartada
+
+
+def test_us_prices_get_a_eur_orientation(tmp_path):
+    from src.reporting.site import build_site
+
+    universe = write_universe(tmp_path, ["VCP,Vcp Corp,EE. UU.,Tech,S&P 500", "BRK,Breakout,Europa,,DAX"])
+    data = {"VCP": vcp_frame(), "BRK": vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0)}
+    res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService(data, {"EURUSD=X": 1.25}), tmp_path)
+    assert res.eur_rates == {"USD": 1.25} and res.eur_rates_date == "2030-01-02"
+    us, eu = (next(r for r in res.rows if r.ticker == t) for t in ("VCP", "BRK"))
+    assert (us.currency, eu.currency) == ("USD", "EUR")
+    assert res.in_eur(us.pivot, us.currency) == us.pivot / 1.25 and res.in_eur(eu.pivot, eu.currency) is None
+
+    lines = write_csv(res, tmp_path / "out.csv").read_text(encoding="utf-8").splitlines()
+    header = lines[0].split(",")
+    row = dict(zip(header, next(line for line in lines[1:] if ",VCP," in line).split(",")))
+    assert float(row["pivote_eur"]) == round(us.pivot / 1.25, 2) and row["divisa"] == "USD"
+
+    templates = Path(__file__).resolve().parent.parent / "templates"
+    build_site(tmp_path / "runs", templates, tmp_path / "site", None, None, vcp=res)
+    page = (tmp_path / "site" / "vcp.html").read_text(encoding="utf-8")
+    assert "EUR/USD 1.2500" in page and page.count("≈ ") >= 3  # cierre, pivote y stop de la estadounidense
+
+
+def test_missing_fx_rate_keeps_local_prices_only(tmp_path):
+    universe = write_universe(tmp_path, ["VCP,Vcp Corp,EE. UU.,Tech,S&P 500"])
+    res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService({"VCP": vcp_frame()}), tmp_path)
+    assert res.error is None and res.eur_rates == {} and res.in_eur(res.rows[0].pivot, "USD") is None

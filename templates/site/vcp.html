@@ -3,6 +3,9 @@
 {% block description %}Screening de patrones de contracción de volatilidad (VCP, Mark Minervini) en acciones de EE. UU. y Europa: Trend Template, contracciones, pivote y stop.{% endblock %}
 {% block content %}
 {% set v = vcp %}{% set prm = v.params if v else {} %}
+{% set SYMBOL = {'USD': '$', 'EUR': '€'} %}
+{% macro px(r, value) %}{{ value | num }}{% if r.currency %} {{ SYMBOL.get(r.currency, r.currency) }}{% endif %}{% endmacro %}
+{% macro eur(r, value) %}{% set e = v.in_eur(value, r.currency) %}{% if e is not none %}≈ {{ e | num }} €{% endif %}{% endmacro %}
 <div class="page-head">
   <div class="eyebrow">Renta variable · EE. UU. y Europa</div>
   <h1>Candidatos VCP</h1>
@@ -26,6 +29,9 @@
 <!-- ================= 1. CANDIDATOS ================= -->
 {% set top = v.by_status('ruptura', 'cerca_pivote') %}
 <div class="section-head" id="candidatos"><div><div class="eyebrow">1 · Candidatos</div><h2>En ruptura o cerca del pivote</h2></div><span class="small faint">Ordenados por cercanía al pivote · revisar siempre el gráfico</span></div>
+{% if v.eur_rates %}
+<div class="panel small" style="margin-bottom:12px"><b>Precios en euros (orientación).</b> Las acciones de EE. UU. se analizan en dólares, que es donde se forma el patrón; el «≈ €» es el pivote o el stop al cambio {% for c, rate in v.eur_rates.items() %}EUR/{{ c }} {{ '%.4f' | format(rate) }}{{ ', ' if not loop.last else '' }}{% endfor %} del {{ v.eur_rates_date }} y se mueve cada día con la divisa. La señal sigue siendo un cierre en dólares por encima del pivote. En Trade Republic, mejor coloca el stop al mismo % de riesgo bajo tu precio real de compra.</div>
+{% endif %}
 {% if not top %}
 <div class="panel"><p class="na" style="margin:0">Ninguna acción cumple hoy el Trend Template con un VCP tenso cerca del pivote. Es normal en mercados débiles o justo después de una oleada de rupturas.</p></div>
 {% endif %}
@@ -38,12 +44,12 @@
     </div>
     <div style="text-align:right">
       <div class="state"><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}{% if r.breakout_date %} · {{ r.breakout_date }}{% endif %}</span></div>
-      <div class="small faint mono" style="margin-top:4px">Cierre {{ r.close | num }} ({{ r.last_date }})</div>
+      <div class="small faint mono" style="margin-top:4px">Cierre {{ px(r, r.close) }} ({{ r.last_date }}){% if v.in_eur(r.close, r.currency) is not none %} · {{ eur(r, r.close) }}{% endif %}</div>
     </div>
   </div>
   <div class="checks">
-    <div><div class="label">Pivote</div><div class="v">{{ r.pivot | num }}</div><div class="small faint">cierre {{ '%+.1f' | format(r.pivot_distance_pct) }}%</div></div>
-    <div><div class="label">Stop (mín. última contracción)</div><div class="v">{{ r.stop | num }}</div><div class="small faint">−{{ '%.1f' | format(r.risk_pct) }}% desde el pivote</div></div>
+    <div><div class="label">Pivote</div><div class="v">{{ px(r, r.pivot) }}</div>{% if v.in_eur(r.pivot, r.currency) is not none %}<div class="small mono">{{ eur(r, r.pivot) }}</div>{% endif %}<div class="small faint">cierre {{ '%+.1f' | format(r.pivot_distance_pct) }}%</div></div>
+    <div><div class="label">Stop (mín. última contracción)</div><div class="v">{{ px(r, r.stop) }}</div>{% if v.in_eur(r.stop, r.currency) is not none %}<div class="small mono">{{ eur(r, r.stop) }}</div>{% endif %}<div class="small faint">−{{ '%.1f' | format(r.risk_pct) }}% desde el pivote</div></div>
     <div><div class="label">Contracciones</div><div class="v">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</div><div class="small faint">base de {{ r.base_sessions }} sesiones desde {{ r.base_start }}</div></div>
     <div><div class="label">Fuerza relativa · volumen</div><div class="v">P{{ '%.0f' | format(r.rs_percentile) }}</div><div class="small faint">vol. 10/50 {{ r.volume_ratio }}{% if r.breakout_volume_ratio %} · ruptura {{ r.breakout_volume_ratio }}× {{ '✓' if r.breakout_volume_ratio >= prm.breakout_volume_ratio else '(poco volumen)' }}{% endif %}</div></div>
   </div>
@@ -69,9 +75,9 @@
     <tr>
       <td><b>{{ r.ticker }}</b> <span class="small muted">{{ r.name }}</span><br><span class="small faint">{{ r.market }}</span></td>
       <td><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}</span></td>
-      <td class="num mono">{{ r.close | num }}</td><td class="num mono">{{ r.pivot | num }}</td>
+      <td class="num mono">{{ px(r, r.close) }}</td><td class="num mono">{{ px(r, r.pivot) }}{% if v.in_eur(r.pivot, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.pivot) }}</span>{% endif %}</td>
       <td class="num mono {{ r.pivot_distance_pct | sign_class }}">{{ '%+.1f' | format(r.pivot_distance_pct) }}%</td>
-      <td class="num mono">{{ r.stop | num }}</td>
+      <td class="num mono">{{ px(r, r.stop) }}{% if v.in_eur(r.stop, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.stop) }}</span>{% endif %}</td>
       <td class="mono small">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</td>
       <td class="num mono">P{{ '%.0f' | format(r.rs_percentile) }}</td>
     </tr>

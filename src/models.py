@@ -462,6 +462,7 @@ class VcpCandidate(BaseModel):
     market: str = ""
     sector: str = ""
     indices: str = ""
+    currency: str = Field("", description="Divisa de cotización (precios, pivote y stop)")
     status: VcpStatus
     reasons: list[str] = Field(default_factory=list, description="Por qué no es candidata, o detalle del estado")
     last_date: str | None = None
@@ -496,10 +497,17 @@ class VcpScreenResult(BaseModel):
     counts: dict[str, int] = Field(default_factory=dict)
     rows: list[VcpCandidate] = Field(default_factory=list)
     params: dict[str, Any] = Field(default_factory=dict)
+    eur_rates: dict[str, float] = Field(default_factory=dict, description="Unidades de cada divisa por 1 EUR (p. ej. USD: 1.08), último cierre")
+    eur_rates_date: str | None = None
     error: str | None = None
 
     def by_status(self, *statuses: str) -> list[VcpCandidate]:
         return [r for r in self.rows if r.status in statuses]
+
+    def in_eur(self, value: float | None, currency: str) -> float | None:
+        """Orientación en euros de un precio en `currency` al último cambio; None si ya es EUR o falta el cambio."""
+        rate = self.eur_rates.get(currency)
+        return None if value is None or currency in ("", "EUR") or not rate else value / rate
 
 
 class RunRecord(BaseModel):
