@@ -122,10 +122,26 @@ def build_vcp_screen(cfg: VcpScreenConfig, service: MarketDataService, project_r
     except MarketDataError as exc:
         return base.model_copy(update={"error": str(exc)})
     try:
-        return _evaluate(base, cfg, universe, data, errors)
+        result = _evaluate(base, cfg, universe, data, errors)
     except Exception as exc:  # un cálculo inesperado no debe tumbar la web
         logger.exception("Error calculando el screening VCP")
         return base.model_copy(update={"error": f"Error interno: {exc}"})
+    return _with_eur_rates(result, service, {m.currency for m in cfg.markets.values()} - {"EUR"})
+
+
+def _with_eur_rates(result: VcpScreenResult, service: MarketDataService, currencies: set[str]) -> VcpScreenResult:
+    """Último cierre de EUR/divisa para dar la orientación en euros. Si falla, la web solo muestra la divisa local."""
+    rates, dates = {}, []
+    for ccy in sorted(currencies):
+        try:
+            close = service.get_close(f"EUR{ccy}=X").close.dropna()  # p. ej. EURUSD=X = USD por 1 EUR
+        except MarketDataError as exc:
+            logger.warning("Sin cambio EUR/%s: la web no dará la orientación en euros (%s)", ccy, exc)
+            continue
+        if len(close):
+            rates[ccy] = round(float(close.iloc[-1]), 5)
+            dates.append(close.index[-1].strftime("%Y-%m-%d"))
+    return result.model_copy(update={"eur_rates": rates, "eur_rates_date": min(dates) if dates else None})
 
 
 def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[str, str]], data: dict, errors: dict[str, str]) -> VcpScreenResult:
@@ -157,6 +173,8 @@ def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[s
 
     for meta, ohlcv, stale, trend in ready:
         rows.append(_row(meta, classify(ohlcv, trend, p), ohlcv, stale, cfg))
+    for r in rows:
+        r.currency = cfg.markets[r.market].currency
     rows.sort(key=_sort_key)
     dates: dict[str, str] = {}
     for r in rows:
@@ -170,9 +188,10 @@ CSV_COLUMNS = [
     ("fecha_extraccion", lambda r, res: res.generated_at), ("fecha_datos", lambda r, res: r.last_date),
     ("ticker", lambda r, res: r.ticker), ("nombre", lambda r, res: r.name), ("mercado", lambda r, res: r.market),
     ("sector", lambda r, res: r.sector), ("estado", lambda r, res: r.status), ("motivo", lambda r, res: "; ".join(r.reasons)),
-    ("cierre", lambda r, res: r.close), ("pivote", lambda r, res: r.pivot),
+    ("divisa", lambda r, res: r.currency), ("cierre", lambda r, res: r.close), ("pivote", lambda r, res: r.pivot),
     ("distancia_pivote_pct", lambda r, res: r.pivot_distance_pct), ("stop", lambda r, res: r.stop),
     ("riesgo_pct", lambda r, res: r.risk_pct),
+    ("pivote_eur", lambda r, res: _round(res.in_eur(r.pivot, r.currency))), ("stop_eur", lambda r, res: _round(res.in_eur(r.stop, r.currency))),
     ("contracciones_pct", lambda r, res: " > ".join(f"{c.depth_pct:g}" for c in r.contractions)),
     ("inicio_base", lambda r, res: r.base_start), ("sesiones_base", lambda r, res: r.base_sessions),
     ("volumen_seco", lambda r, res: r.volume_dryup), ("volumen_10_50", lambda r, res: r.volume_ratio),
@@ -181,6 +200,10 @@ CSV_COLUMNS = [
     ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),
     ("cache_caducada", lambda r, res: r.stale_cache), ("indices", lambda r, res: r.indices),
 ]
+
+
+def _round(value: float | None) -> float | None:
+    return None if value is None else round(value, 2)
 
 
 def write_csv(result: VcpScreenResult, path: Path) -> Path:

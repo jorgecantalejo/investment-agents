@@ -117,6 +117,11 @@ no hay backtest que los valide.
    no muestra importes.
 6. **Ruptura fallida.** Si el precio vuelve bajo el pivote poco después de romper, Minervini sale rápido sin esperar al
    stop.
+7. **Acciones en dólares desde un bróker en euros** (Trade Republic). El patrón se analiza en dólares, porque es ahí
+   donde se forma; pasarlo a euros le añadiría el ruido de la divisa. La web pone bajo el pivote y el stop un
+   «≈ X €» al último cierre de EUR/USD: es solo orientativo y se mueve cada día con el cambio. La señal es un cierre en
+   dólares por encima del pivote. El stop en euros se coloca al mismo % de riesgo bajo el precio real de compra
+   (`stop € = compra € × (1 − riesgo %)`). El CSV trae las columnas `divisa`, `pivote_eur` y `stop_eur`.
 
 ## 5. Indicador para TradingView (Pine Script v5)
 
