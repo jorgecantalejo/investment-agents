@@ -53,7 +53,8 @@
   {% if r.situation %}{% set sit = r.situation %}
   <div class="vcp-sit"><b>{{ sit.what }}</b> <span><b>Cuándo:</b> {{ sit.when }}</span> <span class="muted"><b>Por qué:</b> {{ sit.why }}</span></div>
   {% endif %}
-  <div class="checks">
+  <div class="checks c5">
+    <div><div class="label">Compra máxima</div>{% if r.max_entry %}<div class="v">{{ px(r, r.max_entry) }}</div>{% if v.in_eur(r.max_entry, r.currency) is not none %}<div class="small mono">{{ eur(r, r.max_entry) }}</div>{% endif %}<div class="small faint">{{ '✓ cierre por debajo' if r.close <= r.max_entry else '✗ el cierre ya la supera' }}</div>{% else %}<div class="v">—</div><div class="small faint">stop a más del {{ prm.max_entry_risk_pct }} % desde el pivote</div>{% endif %}</div>
     <div><div class="label">Pivote</div><div class="v">{{ px(r, r.pivot) }}</div>{% if v.in_eur(r.pivot, r.currency) is not none %}<div class="small mono">{{ eur(r, r.pivot) }}</div>{% endif %}<div class="small faint">cierre {{ '%+.1f' | format(r.pivot_distance_pct) }}%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">{{ px(r, r.stop) }}</div>{% if v.in_eur(r.stop, r.currency) is not none %}<div class="small mono">{{ eur(r, r.stop) }}</div>{% endif %}<div class="small faint">−{{ '%.1f' | format(r.risk_pct) }}% desde el pivote</div></div>
     <div><div class="label">Contracciones</div><div class="v">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</div><div class="small faint">base de {{ r.base_sessions }} sesiones desde {{ r.base_start }}</div></div>
@@ -92,7 +93,7 @@
     <tr>
       <td><b>{{ r.ticker }}</b> <span class="small muted">{{ r.name }}</span><br><span class="small faint">{{ r.market }}</span></td>
       <td><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}</span></td>
-      <td class="num mono">{{ px(r, r.close) }}</td><td class="num mono">{{ px(r, r.pivot) }}{% if v.in_eur(r.pivot, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.pivot) }}</span>{% endif %}</td>
+      <td class="num mono">{{ px(r, r.close) }}</td><td class="num mono">{{ px(r, r.pivot) }}{% if v.in_eur(r.pivot, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.pivot) }}</span>{% endif %}{% if r.max_entry %}<br><span class="small">máx. {{ px(r, r.max_entry) }}</span>{% endif %}</td>
       <td class="num mono {{ r.pivot_distance_pct | sign_class }}">{{ '%+.1f' | format(r.pivot_distance_pct) }}%</td>
       <td class="num mono">{{ px(r, r.stop) }}{% if v.in_eur(r.stop, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.stop) }}</span>{% endif %}</td>
       <td class="mono small">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</td>
@@ -128,7 +129,7 @@
     <li><b>Fuerza relativa.</b> Rentabilidad ponderada a 3, 6, 9 y 12 meses (el último trimestre pesa el doble), en percentil dentro de su mercado (EE. UU. o Europa): mínimo P{{ prm.rs_min_percentile }}.</li>
     <li><b>Liquidez.</b> Negociación media de {{ prm.vol_long }} sesiones de al menos {{ '%.0f' | format(prm.min_avg_turnover / 1e6) }} millones al día en su divisa.</li>
     <li><b>Contracciones.</b> La base empieza en el máximo de las últimas {{ prm.base_max_sessions }} sesiones y dura al menos {{ prm.base_min_sessions }}. Cada contracción va de un máximo de giro al mínimo siguiente; se exigen al menos {{ prm.min_contractions }} seguidas, cada una como mucho un {{ '%.0f' | format(prm.contraction_ratio_max * 100) }}% de la anterior, la primera ≤ {{ prm.max_first_depth_pct }}% y la última ≤ {{ prm.max_last_depth_pct }}%{% if prm.require_volume_dryup %}, con menos volumen en la última que en la primera{% endif %}.</li>
-    <li><b>Pivote y stop.</b> Pivote = máximo de la última contracción (la entrada es un cierre por encima, mejor con volumen ≥ {{ prm.breakout_volume_ratio }}× la media de {{ prm.vol_long }} sesiones: es el «objetivo de ruptura», en número de acciones). El volumen de la última sesión se compara con esa media; durante la base lo normal es que esté por debajo (volumen seco) y que se dispare el día de la ruptura. Stop = mínimo de la última contracción.</li>
+    <li><b>Pivote y stop.</b> Pivote = máximo de la última contracción (la entrada es un cierre por encima, mejor con volumen ≥ {{ prm.breakout_volume_ratio }}× la media de {{ prm.vol_long }} sesiones: es el «objetivo de ruptura», en número de acciones). El volumen de la última sesión se compara con esa media; durante la base lo normal es que esté por debajo (volumen seco) y que se dispare el día de la ruptura. Stop = mínimo de la última contracción. <b>Compra máxima</b> = el precio más alto al que tiene sentido comprar: como mucho un {{ prm.max_extended_pct }} % sobre el pivote y con el stop a no más de un {{ prm.max_entry_risk_pct }} % por debajo; si ni comprando en el pivote se cumple, no hay entrada.</li>
   </ol>
   <p class="faint" style="margin:6px 0 0">Detectar un VCP con un algoritmo es aproximado: esto es una lista de candidatos para revisar en el gráfico, no una señal de compra. Precios de Yahoo Finance ajustados por dividendos y splits. Documento completo e indicador para TradingView: <a href="https://github.com/jorgecantalejo/investment-agents/blob/main/estrategias/vcp.md" target="_blank" rel="noopener">estrategias/vcp.md</a>.</p>
 </div>

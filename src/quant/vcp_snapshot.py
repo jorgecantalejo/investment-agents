@@ -78,53 +78,64 @@ def _pct(value: float) -> str:
     return f"{value:+.1f} %".replace(".", ",").replace("-", "−")
 
 
+def max_entry(row: VcpCandidate, cfg: VcpScreenConfig) -> float | None:
+    """Precio máximo de compra: como mucho un `max_extended_pct` sobre el pivote y con el stop a ≤ `max_entry_risk_pct`.
+    None si ni comprando en el pivote el stop queda dentro de ese riesgo."""
+    if row.pivot is None or row.stop is None:
+        return None
+    by_risk = row.stop / (1 - cfg.max_entry_risk_pct / 100)
+    return None if by_risk < row.pivot else round(min(row.pivot * (1 + cfg.max_extended_pct / 100), by_risk), 2)
+
+
+def _price(row: VcpCandidate, value: float) -> str:
+    return f"{value:,.2f}".replace(",", " ").replace(".", ",") + " " + {"USD": "$", "EUR": "€"}.get(row.currency, row.currency)
+
+
 def situation(row: VcpCandidate, cfg: VcpScreenConfig) -> VcpSituation | None:
     """Qué hacer, cuándo y por qué según el estado; None si no es candidata ni está en vigilancia."""
     if row.pivot is None or row.pivot_distance_pct is None:
         return None
-    dist, mult, ext = _pct(row.pivot_distance_pct), _n(cfg.breakout_volume_ratio), _n(cfg.max_extended_pct)
+    dist, mult, risk_max = _pct(row.pivot_distance_pct), _n(cfg.breakout_volume_ratio), _n(cfg.max_entry_risk_pct)
     stop = f"Stop en el mínimo de la última contracción, un {_n(row.risk_pct)} % bajo el pivote." if row.risk_pct else ""
     depths = " → ".join(f"{c.depth_pct:.0f} %" for c in row.contractions)
+    limit = f"orden limitada a {_price(row, row.max_entry)} como máximo" if row.max_entry else ""
+    too_wide = f"el stop queda a −{_n(row.risk_pct)} % incluso desde el pivote (más del {risk_max} % aceptable)"
     if row.status == "ruptura":
         ratio = row.breakout_volume_ratio
         if ratio is not None and ratio >= cfg.breakout_volume_ratio:
             broke = f"Rompió el pivote el {row.breakout_date} con {_n(ratio)}× el volumen medio"
-            risk = f"desde el cierre actual el stop queda a −{_n(row.entry_risk_pct)} %"
-            warnings = []
-            if row.entry_risk_pct is not None and row.entry_risk_pct > cfg.max_entry_risk_pct:
-                warnings.append(f"{risk} (más del {_n(cfg.max_entry_risk_pct)} % aceptable)")
-            if row.heavy_down_days:
-                days = ", ".join(row.heavy_down_days)
-                warnings.append(f"después bajó con volumen alto el {days}: posible venta institucional")
+            heavy = f"después bajó con volumen alto el {', '.join(row.heavy_down_days)}: posible venta institucional" if row.heavy_down_days else ""
+            if row.max_entry is None:  # ni comprando en el pivote el riesgo sería aceptable
+                return VcpSituation(what="No entrar.", when="Esperar a que forme una base nueva con un stop más cercano.",
+                                    why=f"{broke}, pero {too_wide}" + (f"; {heavy}" if heavy else "") + ".")
+            warnings = [w for w in (
+                f"desde el cierre actual el stop queda a −{_n(row.entry_risk_pct)} % (más del {risk_max} % aceptable)"
+                if row.close > row.max_entry else "", heavy) if w]
             if warnings:
-                limit = row.stop / (1 - cfg.max_entry_risk_pct / 100)
-                if limit < row.pivot:  # ni comprando en el pivote el riesgo sería aceptable
-                    return VcpSituation(
-                        what="No entrar.",
-                        when="Esperar a que forme una base nueva con un stop más cercano.",
-                        why=f"{broke}, pero el stop queda a −{_n(row.risk_pct)} % incluso desde el pivote (más del "
-                            f"{_n(cfg.max_entry_risk_pct)} % aceptable)" + (f"; {warnings[1]}" if len(warnings) > 1 else "") + ".")
-                sym = {"USD": "$", "EUR": "€"}.get(row.currency, row.currency)
                 return VcpSituation(
                     what="Esperar un retroceso al pivote.",
-                    when=(f"Si retrocede hacia el pivote y aguanta sobre él, comprando por debajo de {_n(round(limit, 2))} {sym}".strip()
-                          + f" (stop a ≤ {_n(cfg.max_entry_risk_pct)} %); si cierra bajo el pivote, descartarla."),
+                    when=f"Si retrocede hacia el pivote y aguanta sobre él, con {limit}; si cierra bajo el pivote, descartarla.",
                     why=f"{broke}, pero " + " y ".join(warnings) + ".")
             return VcpSituation(
                 what="Entrada posible.",
-                when=f"En la próxima sesión, mientras siga a menos de un {ext} % sobre el pivote (hoy {dist}).",
+                when=f"En la próxima sesión, con {limit} (hoy {dist} sobre el pivote).",
                 why=f"{broke}: hay demanda real. Stop en el mínimo de la última contracción: −{_n(row.entry_risk_pct)} % desde el cierre "
                     f"(−{_n(row.risk_pct)} % desde el pivote).")
         vol = f"solo {_n(ratio)}×" if ratio is not None else "sin dato de"
         return VcpSituation(
             what="Esperar: no comprar todavía.",
-            when=f"Solo si otra sesión cierra sobre el pivote con volumen ≥ objetivo ({mult}× la media); si cierra bajo el pivote, descartarla.",
+            when=f"Solo si otra sesión cierra sobre el pivote con volumen ≥ objetivo ({mult}× la media)" + (f", con {limit}" if limit else "")
+                 + "; si cierra bajo el pivote, descartarla.",
             why=f"Rompió el {row.breakout_date} con {vol} el volumen medio: sin respaldo, estas rupturas suelen fallar.")
+    if row.status == "cerca_pivote" and row.max_entry is None:
+        return VcpSituation(what="Vigilar, sin entrada por ahora.",
+                            when=f"Solo si forma un punto de compra más tenso, con el stop a ≤ {risk_max} % del pivote.",
+                            why=f"Base {depths}, pero {too_wide}.")
     if row.status == "cerca_pivote":
         dry = ", con el volumen seco" if row.volume_dryup else ""
         return VcpSituation(
             what="Vigilar y tener la orden preparada.",
-            when=f"El día que cierre por encima del pivote (hoy a {dist}) con volumen ≥ objetivo ({mult}× la media); comprar en esa sesión o en la siguiente.",
+            when=f"El día que cierre por encima del pivote (hoy a {dist}) con volumen ≥ objetivo ({mult}× la media), en la última hora de la sesión, con {limit}.",
             why=f"Base tensa ({depths}){dry}: solo falta la ruptura con volumen que confirme la demanda. {stop}".strip())
     if row.status == "en_formacion":
         return VcpSituation(what="Solo vigilar.", when=f"Cuando se acerque a menos de un {_n(cfg.near_pivot_pct)} % del pivote.",
@@ -245,6 +256,8 @@ def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[s
         rows.append(_row(meta, classify(ohlcv, trend, p), ohlcv, stale, cfg))
     for r in rows:
         r.currency = cfg.markets[r.market].currency
+        if r.status in ("ruptura", "cerca_pivote", "en_formacion"):
+            r.max_entry = max_entry(r, cfg)
         r.situation = situation(r, cfg)
     rows.sort(key=_sort_key)
     dates: dict[str, str] = {}
@@ -271,6 +284,7 @@ CSV_COLUMNS = [
     ("fecha_ruptura", lambda r, res: r.breakout_date), ("volumen_ruptura_x", lambda r, res: r.breakout_volume_ratio),
     ("fuerza_relativa_pct", lambda r, res: r.rs_percentile), ("sobre_minimo_52s_pct", lambda r, res: r.above_low_pct),
     ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),
+    ("precio_max_compra", lambda r, res: r.max_entry), ("precio_max_compra_eur", lambda r, res: _round(res.in_eur(r.max_entry, r.currency))),
     ("riesgo_desde_cierre_pct", lambda r, res: r.entry_risk_pct), ("bajadas_volumen_alto", lambda r, res: "; ".join(r.heavy_down_days)),
     ("que_hacer", lambda r, res: r.situation and r.situation.what), ("cuando", lambda r, res: r.situation and r.situation.when),
     ("por_que", lambda r, res: r.situation and r.situation.why),

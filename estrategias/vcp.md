@@ -99,6 +99,10 @@ institucional). Si falla algo de eso, la nota dice «Esperar un retroceso al piv
 compra para no arriesgar más de ese 8 %. Si ni comprando en el pivote el stop queda dentro de ese 8 %, la nota dice «No entrar». Una ruptura sin volumen es «Esperar», y cerca del pivote, «Vigilar y tener la
 orden preparada».
 
+**Precio máximo de compra** (`precio_max_compra` en el CSV, «Compra máxima» en la web): el menor entre el pivote + 5 %
+y el precio al que el stop queda un 8 % por debajo. Es el límite de la orden limitada. Si sale por debajo del pivote,
+no hay entrada aceptable («No entrar» o «Vigilar, sin entrada por ahora»).
+
 **Ninguna acción se descarta sin dejar rastro.** El CSV tiene una fila por cada acción del universo, con su estado,
 el motivo y la fecha de extracción. Si un dato no aplica a ese estado, la celda va vacía.
 
