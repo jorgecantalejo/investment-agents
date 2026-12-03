@@ -9,6 +9,7 @@ import pandas as pd
 from src.config.models import VcpScreenConfig
 from src.core.errors import MarketDataError
 from src.market.service import OhlcResult, PriceResult
+from src.models import VcpCandidate
 from src.quant.vcp import VcpParams, classify, decreasing_tail, find_pattern, rs_percentiles, swing_points, trend_template
 from src.quant.vcp_snapshot import build_vcp_screen, load_latest, load_universe, save_result, write_csv
 
@@ -310,3 +311,13 @@ def test_breakout_waits_for_a_pullback_after_heavy_selling_or_a_far_stop(tmp_pat
     far = row_for("far", vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0), max_entry_risk_pct=1.0)  # stop demasiado lejos
     assert far.situation.what == "No entrar." and "incluso desde el pivote" in far.situation.why
     assert "$" in row.situation.when  # precio máximo de compra en la divisa de la acción
+
+
+def test_max_entry_is_capped_by_extension_and_by_stop_risk():
+    from src.quant.vcp_snapshot import max_entry
+
+    cfg = VcpScreenConfig(universe="x.csv")
+    row = VcpCandidate(ticker="X", status="cerca_pivote", pivot=100.0, stop=95.0)
+    assert max_entry(row, cfg) == 103.26  # stop / 0,92 < pivote × 1,05
+    assert max_entry(row.model_copy(update={"stop": 99.0}), cfg) == 105.0  # stop muy cerca: manda el 5 % sobre el pivote
+    assert max_entry(row.model_copy(update={"stop": 90.0}), cfg) is None  # stop a −10 % desde el pivote: sin entrada

@@ -169,6 +169,7 @@
   .st-sin_posicion::before { background: var(--faint); }
   .vcp-sit { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 8px 8px 0; font-size: .92rem; }
   .checks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .checks.c5 { grid-template-columns: repeat(5, 1fr); }
   .checks > div { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
   .checks .v { font: 600 1rem var(--mono); margin-top: 2px; }
   .ok { color: var(--pos); } .ko { color: var(--neg); }
@@ -238,7 +239,7 @@
     .hero { grid-template-columns: 1fr; } .hero > .panel:last-child { grid-column: auto; }
     .regime { grid-template-columns: repeat(2, 1fr); }
     .two, .sig { grid-template-columns: 1fr; }
-    .checks { grid-template-columns: 1fr 1fr; }
+    .checks, .checks.c5 { grid-template-columns: 1fr 1fr; }
     .chart-box { overflow-x: auto; } .chart-box .tchart { min-width: 640px; }
     .cards { grid-template-columns: 1fr; }
     .event { grid-template-columns: 1fr; gap: 2px; }
