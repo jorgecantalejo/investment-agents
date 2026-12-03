@@ -92,6 +92,13 @@ RS Rating de IBD. Después se convierte en percentil dentro del mercado: 100 = l
 | Fuera de tendencia | No supera el Trend Template (se indica qué criterios fallan) |
 | Poco líquida / Sin datos | Negociación insuficiente, o menos de un año de historia o error de descarga |
 
+**Qué hacer, cuándo y por qué.** Cada candidato lleva una nota breve (también en el CSV: `que_hacer`, `cuando`,
+`por_que`). Una ruptura con volumen solo es «Entrada posible» si, desde el cierre actual, el stop queda como mucho un
+8 % por debajo (`max_entry_risk_pct`) y no ha habido después ninguna bajada con volumen ≥ 1,4× la media (posible venta
+institucional). Si falla algo de eso, la nota dice «Esperar un retroceso al pivote» e indica el precio máximo de
+compra para no arriesgar más de ese 8 %. Si ni comprando en el pivote el stop queda dentro de ese 8 %, la nota dice «No entrar». Una ruptura sin volumen es «Esperar», y cerca del pivote, «Vigilar y tener la
+orden preparada».
+
 **Ninguna acción se descarta sin dejar rastro.** El CSV tiene una fila por cada acción del universo, con su estado,
 el motivo y la fecha de extracción. Si un dato no aplica a ese estado, la celda va vacía.
 

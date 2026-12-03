@@ -219,3 +219,4 @@ vcp_screen:
   require_volume_dryup: true        # menos volumen en la última contracción que en la primera
   near_pivot_pct: 5                 # "cerca del pivote" = cierre como mucho un 5% por debajo
   max_extended_pct: 5               # tras romper, "extendida" si el cierre supera el pivote en más de un 5%
+  max_entry_risk_pct: 8             # tras romper, entrada posible solo si el stop queda como mucho un 8% bajo el cierre

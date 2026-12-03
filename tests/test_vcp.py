@@ -291,5 +291,22 @@ def test_situation_says_what_to_do_when_and_why(tmp_path):
     res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService(data), tmp_path)
     rows = {r.ticker: r for r in res.rows}
     assert rows["VCP"].situation.what.startswith("Vigilar") and "pivote" in rows["VCP"].situation.when
-    assert rows["BRK"].situation.what.startswith("Comprar") and "× el volumen medio" in rows["BRK"].situation.why
+    assert rows["BRK"].situation.what == "Entrada posible." and "× el volumen medio" in rows["BRK"].situation.why
     assert rows["WEAK_BRK"].situation.what.startswith("Esperar") and "con solo" in rows["WEAK_BRK"].situation.why
+
+
+def test_breakout_waits_for_a_pullback_after_heavy_selling_or_a_far_stop(tmp_path):
+    def row_for(name, df, **cfg):
+        (tmp_path / name).mkdir()
+        universe = write_universe(tmp_path / name, ["X,X,EE. UU.,,"])
+        return build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0, **cfg), FakeService({"X": df}), tmp_path).rows[0]
+
+    sold = vcp_frame(extra=[(2, 97.5), (1, 97.0)], breakout_volume=2.0)  # tras romper, una bajada con volumen alto
+    r = reading_for(sold)
+    assert r.status == "ruptura" and len(r.heavy_down_days) == 1
+    row = row_for("sold", sold)
+    assert row.situation.what.startswith("Esperar un retroceso") and "venta institucional" in row.situation.why
+    assert row.heavy_down_days and row.entry_risk_pct > row.risk_pct > 0
+    far = row_for("far", vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0), max_entry_risk_pct=1.0)  # stop demasiado lejos
+    assert far.situation.what == "No entrar." and "incluso desde el pivote" in far.situation.why
+    assert "$" in row.situation.when  # precio máximo de compra en la divisa de la acción
