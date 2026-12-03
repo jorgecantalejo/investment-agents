@@ -494,6 +494,8 @@ class VcpCandidate(BaseModel):
     avg_volume: float | None = Field(None, description="Volumen medio de 50 sesiones (acciones)")
     volume_target: float | None = Field(None, description="Volumen mínimo para confirmar una ruptura: múltiplo × media de 50")
     breakout_volume: float | None = Field(None, description="Volumen del día de la ruptura (acciones)")
+    entry_risk_pct: float | None = Field(None, description="Distancia del cierre actual al stop (%): el riesgo si se compra hoy")
+    heavy_down_days: list[str] = Field(default_factory=list, description="Tras la ruptura, bajadas con volumen alto: 'AAAA-MM-DD (1,9×)'")
     situation: VcpSituation | None = None
     stale_cache: bool = False
     chart: VcpChart | None = None

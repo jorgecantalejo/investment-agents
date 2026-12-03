@@ -249,6 +249,7 @@ class VcpScreenConfig(_Strict):
     max_extended_pct: float = Field(5.0, gt=0, description="Tras la ruptura, 'extendida' si el cierre supera el pivote en más de este %")
     breakout_lookback: int = Field(5, ge=1, description="Sesiones hacia atrás en las que se buscan rupturas recientes")
     breakout_volume_ratio: float = Field(1.4, gt=0, description="Ruptura confirmada si el volumen supera este múltiplo de la media")
+    max_entry_risk_pct: float = Field(8.0, gt=0, description="Tras la ruptura, entrada posible solo si el stop queda como mucho este % bajo el cierre")
     vol_short: int = Field(10, ge=2)
     vol_long: int = Field(50, ge=10)
     chart_sessions: int = Field(160, ge=40)

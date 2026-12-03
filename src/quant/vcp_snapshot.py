@@ -88,10 +88,33 @@ def situation(row: VcpCandidate, cfg: VcpScreenConfig) -> VcpSituation | None:
     if row.status == "ruptura":
         ratio = row.breakout_volume_ratio
         if ratio is not None and ratio >= cfg.breakout_volume_ratio:
+            broke = f"Rompió el pivote el {row.breakout_date} con {_n(ratio)}× el volumen medio"
+            risk = f"desde el cierre actual el stop queda a −{_n(row.entry_risk_pct)} %"
+            warnings = []
+            if row.entry_risk_pct is not None and row.entry_risk_pct > cfg.max_entry_risk_pct:
+                warnings.append(f"{risk} (más del {_n(cfg.max_entry_risk_pct)} % aceptable)")
+            if row.heavy_down_days:
+                days = ", ".join(row.heavy_down_days)
+                warnings.append(f"después bajó con volumen alto el {days}: posible venta institucional")
+            if warnings:
+                limit = row.stop / (1 - cfg.max_entry_risk_pct / 100)
+                if limit < row.pivot:  # ni comprando en el pivote el riesgo sería aceptable
+                    return VcpSituation(
+                        what="No entrar.",
+                        when="Esperar a que forme una base nueva con un stop más cercano.",
+                        why=f"{broke}, pero el stop queda a −{_n(row.risk_pct)} % incluso desde el pivote (más del "
+                            f"{_n(cfg.max_entry_risk_pct)} % aceptable)" + (f"; {warnings[1]}" if len(warnings) > 1 else "") + ".")
+                sym = {"USD": "$", "EUR": "€"}.get(row.currency, row.currency)
+                return VcpSituation(
+                    what="Esperar un retroceso al pivote.",
+                    when=(f"Si retrocede hacia el pivote y aguanta sobre él, comprando por debajo de {_n(round(limit, 2))} {sym}".strip()
+                          + f" (stop a ≤ {_n(cfg.max_entry_risk_pct)} %); si cierra bajo el pivote, descartarla."),
+                    why=f"{broke}, pero " + " y ".join(warnings) + ".")
             return VcpSituation(
-                what="Comprar: la entrada es válida.",
+                what="Entrada posible.",
                 when=f"En la próxima sesión, mientras siga a menos de un {ext} % sobre el pivote (hoy {dist}).",
-                why=f"Rompió el pivote el {row.breakout_date} con {_n(ratio)}× el volumen medio: hay demanda real. {stop}".strip())
+                why=f"{broke}: hay demanda real. Stop en el mínimo de la última contracción: −{_n(row.entry_risk_pct)} % desde el cierre "
+                    f"(−{_n(row.risk_pct)} % desde el pivote).")
         vol = f"solo {_n(ratio)}×" if ratio is not None else "sin dato de"
         return VcpSituation(
             what="Esperar: no comprar todavía.",
@@ -131,12 +154,13 @@ def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: 
                                            low=round(c.low, 4), depth_pct=round(c.depth_pct, 1)) for c in pat.contractions]
         row.base_start, row.base_sessions = pat.base_start.strftime("%Y-%m-%d"), pat.base_sessions
         row.pivot, row.stop, row.risk_pct = round(pat.pivot, 4), round(pat.stop, 4), round(pat.risk_pct, 1)
+        row.entry_risk_pct = round((1 - pat.stop / row.close) * 100, 1)
         row.pivot_distance_pct, row.volume_dryup = reading.pivot_distance_pct, pat.volume_dryup
     if reading.breakout_date is not None:
         row.breakout_date, row.breakout_volume_ratio = reading.breakout_date.strftime("%Y-%m-%d"), reading.breakout_volume_ratio
+        row.heavy_down_days = [f"{d:%Y-%m-%d} ({_n(r)}×)" for d, r in reading.heavy_down_days]
     if reading.status in CHART_STATUSES:
         row.chart = _chart(ohlcv, cfg)
-    row.situation = situation(row, cfg)
     return row
 
 
@@ -221,6 +245,7 @@ def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[s
         rows.append(_row(meta, classify(ohlcv, trend, p), ohlcv, stale, cfg))
     for r in rows:
         r.currency = cfg.markets[r.market].currency
+        r.situation = situation(r, cfg)
     rows.sort(key=_sort_key)
     dates: dict[str, str] = {}
     for r in rows:
@@ -246,6 +271,7 @@ CSV_COLUMNS = [
     ("fecha_ruptura", lambda r, res: r.breakout_date), ("volumen_ruptura_x", lambda r, res: r.breakout_volume_ratio),
     ("fuerza_relativa_pct", lambda r, res: r.rs_percentile), ("sobre_minimo_52s_pct", lambda r, res: r.above_low_pct),
     ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),
+    ("riesgo_desde_cierre_pct", lambda r, res: r.entry_risk_pct), ("bajadas_volumen_alto", lambda r, res: "; ".join(r.heavy_down_days)),
     ("que_hacer", lambda r, res: r.situation and r.situation.what), ("cuando", lambda r, res: r.situation and r.situation.when),
     ("por_que", lambda r, res: r.situation and r.situation.why),
     ("cache_caducada", lambda r, res: r.stale_cache), ("indices", lambda r, res: r.indices),

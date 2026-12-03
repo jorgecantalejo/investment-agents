@@ -134,6 +134,7 @@ class VcpReading:
     last_volume: float | None = None  # volumen de la última sesión
     avg_volume: float | None = None  # volumen medio de `vol_long` sesiones: referencia del volumen de ruptura
     breakout_volume: float | None = None  # volumen del día de la ruptura
+    heavy_down_days: list[tuple[pd.Timestamp, float]] = field(default_factory=list)  # bajadas con volumen alto tras romper (día, × media)
 
 
 def rs_score(close: pd.Series) -> float | None:
@@ -287,6 +288,12 @@ def classify(ohlcv: pd.DataFrame, trend: TrendTemplate, p: VcpParams) -> VcpRead
         reading.pivot_distance_pct = round((close / earlier.pivot - 1) * 100, 2)
         reading.breakout_date, reading.breakout_volume = day, float(vol.loc[day])
         reading.breakout_volume_ratio = round(float(vol.loc[day] / avg_vol.loc[day]), 2) if avg_vol.loc[day] > 0 else None
+        # Posible venta institucional: sesiones de bajada con volumen de ruptura después del día de la ruptura
+        closes = ohlcv["close"]
+        for d in ohlcv.index[ohlcv.index > day]:
+            ratio = vol.loc[d] / avg_vol.loc[d] if avg_vol.loc[d] > 0 else 0.0
+            if closes.loc[d] < closes.shift(1).loc[d] and ratio >= p.breakout_volume_ratio:
+                reading.heavy_down_days.append((d, round(float(ratio), 2)))
         if reading.pivot_distance_pct > p.max_extended_pct:
             reading.status = "extendida"
             reading.reasons = [f"rompió el {day:%Y-%m-%d} y ya está un {reading.pivot_distance_pct:.1f}% sobre el pivote"]
