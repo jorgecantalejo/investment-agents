@@ -282,3 +282,14 @@ def test_missing_fx_rate_keeps_local_prices_only(tmp_path):
     universe = write_universe(tmp_path, ["VCP,Vcp Corp,EE. UU.,Tech,S&P 500"])
     res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService({"VCP": vcp_frame()}), tmp_path)
     assert res.error is None and res.eur_rates == {} and res.in_eur(res.rows[0].pivot, "USD") is None
+
+
+def test_situation_says_what_to_do_when_and_why(tmp_path):
+    universe = write_universe(tmp_path, ["VCP,Vcp,EE. UU.,,", "BRK,Brk,EE. UU.,,", "WEAK_BRK,Weak brk,EE. UU.,,"])
+    data = {"VCP": vcp_frame(), "BRK": vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0),
+            "WEAK_BRK": vcp_frame(extra=[(2, 97.5)], breakout_volume=0.3)}
+    res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService(data), tmp_path)
+    rows = {r.ticker: r for r in res.rows}
+    assert rows["VCP"].situation.what.startswith("Vigilar") and "pivote" in rows["VCP"].situation.when
+    assert rows["BRK"].situation.what.startswith("Comprar") and "× el volumen medio" in rows["BRK"].situation.why
+    assert rows["WEAK_BRK"].situation.what.startswith("Esperar") and "con solo" in rows["WEAK_BRK"].situation.why

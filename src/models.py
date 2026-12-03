@@ -454,6 +454,14 @@ class VcpChart(BaseModel):
     sma_short: list[float | None] = Field(default_factory=list)
 
 
+class VcpSituation(BaseModel):
+    """Lectura breve para actuar: qué hacer, cuándo y por qué."""
+
+    what: str
+    when: str
+    why: str
+
+
 class VcpCandidate(BaseModel):
     """Una fila del screening: cada acción del universo aparece, también las que fallan o no tienen datos."""
 
@@ -486,6 +494,7 @@ class VcpCandidate(BaseModel):
     avg_volume: float | None = Field(None, description="Volumen medio de 50 sesiones (acciones)")
     volume_target: float | None = Field(None, description="Volumen mínimo para confirmar una ruptura: múltiplo × media de 50")
     breakout_volume: float | None = Field(None, description="Volumen del día de la ruptura (acciones)")
+    situation: VcpSituation | None = None
     stale_cache: bool = False
     chart: VcpChart | None = None
 

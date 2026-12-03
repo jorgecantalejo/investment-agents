@@ -32,6 +32,9 @@
 {% if v.eur_rates %}
 <div class="panel small" style="margin-bottom:12px"><b>Precios en euros (orientación).</b> Las acciones de EE. UU. se analizan en dólares, que es donde se forma el patrón; el «≈ €» es el pivote o el stop al cambio {% for c, rate in v.eur_rates.items() %}EUR/{{ c }} {{ '%.4f' | format(rate) }}{{ ', ' if not loop.last else '' }}{% endfor %} del {{ v.eur_rates_date }} y se mueve cada día con la divisa. La señal sigue siendo un cierre en dólares por encima del pivote. En Trade Republic, mejor coloca el stop al mismo % de riesgo bajo tu precio real de compra.</div>
 {% endif %}
+{% if top and sp500_regime and not sp500_regime.error and sp500_regime.exposure == 0 %}
+<div class="panel small" style="margin-bottom:12px; border-left:3px solid var(--neg)"><b>Ojo: el S&amp;P 500 está en régimen bajista</b> (estrategia al 0 %). En ese contexto la mayoría de las rupturas fallan: si entras, hazlo con menos tamaño y respeta el stop sin excepciones.</div>
+{% endif %}
 {% if not top %}
 <div class="panel"><p class="na" style="margin:0">Ninguna acción cumple hoy el Trend Template con un VCP tenso cerca del pivote. Es normal en mercados débiles o justo después de una oleada de rupturas.</p></div>
 {% endif %}
@@ -47,6 +50,9 @@
       <div class="small faint mono" style="margin-top:4px">Cierre {{ px(r, r.close) }} ({{ r.last_date }}){% if v.in_eur(r.close, r.currency) is not none %} · {{ eur(r, r.close) }}{% endif %}</div>
     </div>
   </div>
+  {% if r.situation %}{% set sit = r.situation %}
+  <div class="vcp-sit"><b>{{ sit.what }}</b> <span><b>Cuándo:</b> {{ sit.when }}</span> <span class="muted"><b>Por qué:</b> {{ sit.why }}</span></div>
+  {% endif %}
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">{{ px(r, r.pivot) }}</div>{% if v.in_eur(r.pivot, r.currency) is not none %}<div class="small mono">{{ eur(r, r.pivot) }}</div>{% endif %}<div class="small faint">cierre {{ '%+.1f' | format(r.pivot_distance_pct) }}%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">{{ px(r, r.stop) }}</div>{% if v.in_eur(r.stop, r.currency) is not none %}<div class="small mono">{{ eur(r, r.stop) }}</div>{% endif %}<div class="small faint">−{{ '%.1f' | format(r.risk_pct) }}% desde el pivote</div></div>
@@ -81,7 +87,7 @@
 <div class="section-head" id="vigilancia"><div><div class="eyebrow">2 · Vigilancia</div><h2>En formación y extendidas</h2></div></div>
 <div class="panel" style="padding:0; overflow:hidden">
   <div class="table-wrap"><table class="data">
-    <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th></tr>
+    <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th><th>Qué hacer</th></tr>
     {% for r in forming + extended %}
     <tr>
       <td><b>{{ r.ticker }}</b> <span class="small muted">{{ r.name }}</span><br><span class="small faint">{{ r.market }}</span></td>
@@ -91,9 +97,10 @@
       <td class="num mono">{{ px(r, r.stop) }}{% if v.in_eur(r.stop, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.stop) }}</span>{% endif %}</td>
       <td class="mono small">{% for c in r.contractions %}{{ '%.0f' | format(c.depth_pct) }}%{{ ' → ' if not loop.last else '' }}{% endfor %}</td>
       <td class="num mono">P{{ '%.0f' | format(r.rs_percentile) }}</td>
+      <td class="small">{% if r.situation %}<b>{{ r.situation.what }}</b> {{ r.situation.when }}<br><span class="faint">{{ r.situation.why }}</span>{% endif %}</td>
     </tr>
     {% else %}
-    <tr><td colspan="8" class="na">Ninguna.</td></tr>
+    <tr><td colspan="9" class="na">Ninguna.</td></tr>
     {% endfor %}
   </table></div>
   <p class="small faint" style="margin:0; padding:10px 14px; border-top:1px solid var(--border)">En formación: VCP válido pero el cierre está más de un {{ prm.near_pivot_pct }}% bajo el pivote. Extendida: ya rompió y está más de un {{ prm.max_extended_pct }}% por encima: comprar ahí empeora mucho la relación entre el stop y la entrada.</p>
