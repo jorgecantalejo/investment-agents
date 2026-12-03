@@ -270,6 +270,25 @@ Acciones posibles: `no_extra` (esperar), `small_extra` (entrada pequeña), `norm
 - `logs/run_<id>.log`: log de la ejecución con el `run_id` en cada línea.
 - `data/cache/`: caché JSON de precios (12h), fundamentales (24h) y búsquedas (12h).
 
+## Cartera de seguimiento (privada)
+
+Registro de operaciones simuladas o reales que se alimenta a mano, con las reglas de salida del VCP. Los datos van en
+`data/cartera.json` y el informe en `reports/cartera.html`: nada de esto se publica.
+
+```bash
+python -m src.cartera                                  # actualizar y ver (también lo hace scripts/publish_site.sh)
+python -m src.cartera comprar ALLE 300                 # simulada: 300 € al precio y cambio de ahora, stop del último screening
+python -m src.cartera comprar ALLE --real --precio 191,40 --acciones 2 --cambio 1,0817
+python -m src.cartera vender 3 [--precio P --acciones N]   # venta total o parcial
+python -m src.cartera stop 3 191,40                    # (reales) has movido el stop en el bróker
+python -m src.cartera borrar 3                         # eliminar un registro erróneo
+```
+
+Reglas: stop (se vende todo), ruptura fallida (cierre bajo el pivote en las 5 primeras sesiones), +2R (stop a la entrada),
++3R (vender la mitad) y, tras eso, cierre bajo la SMA50 (vender el resto). R = entrada − stop inicial, con las comisiones.
+En las **simuladas** se aplican solas, sesión a sesión desde la siguiente a la compra; en las **reales** solo avisan y las
+ventas o los cambios de stop los registras tú. Resultados en euros netos de comisiones (1 € por orden) y al cambio de cada día.
+
 ## Web pública (GitHub Pages)
 
 ```bash

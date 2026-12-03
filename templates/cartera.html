@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartera — {{ generated_at[:10] }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{% include "_styles.html" %}
+</head>
+<body>
+{% set SYMBOL = {'USD': '$', 'EUR': '€'} %}
+{% macro px(p, value) %}{{ fmt(value) }} {{ SYMBOL.get(p.currency, p.currency) }}{% endmacro %}
+{% macro eur(value) %}<span class="{{ value | sign_class }}">{{ '+' if value > 0 else '' }}{{ fmt(value) }} €</span>{% endmacro %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark"></span>Cartera de seguimiento</div>
+    <div class="meta"><span>Actualizada <b>{{ generated_at }}</b></span><span>Privada: no se publica</span></div>
+  </div>
+</header>
+<main>
+{% for s in summaries %}
+<div class="section-head"><div><div class="eyebrow">{{ s.label }}</div><h2>Resumen</h2></div></div>
+<div class="kpis">
+  <div class="kpi"><div class="label">Abiertas · cerradas</div><div class="big">{{ s.open }} · {{ s.closed }}</div></div>
+  <div class="kpi"><div class="label">Aciertos</div><div class="big">{% if s.closed %}{{ s.wins }}/{{ s.closed }} <span class="small muted">({{ '%.0f' | format(s.win_rate) }} %)</span>{% else %}—{% endif %}</div></div>
+  <div class="kpi"><div class="label">R medio (cerradas)</div><div class="big">{{ fmt(s.avg_r) }}</div><div class="small faint">ganadoras {{ fmt(s.avg_win_r) }} · perdedoras {{ fmt(s.avg_loss_r) }}</div></div>
+  <div class="kpi"><div class="label">Resultado</div><div class="big">{{ eur(s.realized_eur) }}</div><div class="small faint">cerradas · abiertas {{ eur(s.open_eur) }}</div></div>
+</div>
+{% set mine = vals | selectattr('position.kind', 'equalto', s.kind) | list %}
+{% for v in mine if v.alerts %}
+<div class="panel small" style="border-left:3px solid var(--neg); margin-top:12px"><b>#{{ v.position.id }} {{ v.position.ticker }}</b>
+  <ul style="margin:4px 0 0">{% for a in v.alerts %}<li>{{ a }}</li>{% endfor %}</ul></div>
+{% endfor %}
+<div class="panel" style="padding:0; overflow:hidden; margin-top:12px">
+  <div class="table-wrap"><table class="data">
+    <tr><th>#</th><th>Acción</th><th>Compra</th><th class="num">Entrada</th><th class="num">Último</th><th class="num">Stop</th><th class="num">Acciones</th><th class="num">Resultado</th><th class="num">R</th><th>Estado</th></tr>
+    {% for v in mine %}{% set p = v.position %}
+    <tr>
+      <td class="mono">{{ p.id }}</td>
+      <td><b>{{ p.ticker }}</b> <span class="small muted">{{ p.name }}</span>{% if p.note %}<br><span class="small faint">{{ p.note }}</span>{% endif %}</td>
+      <td class="mono small">{{ p.buy.date }}<br><span class="faint">{{ fmt(p.buy.eur) }} € · 1R {{ fmt(p.risk_eur) }} €</span></td>
+      <td class="num mono">{{ px(p, p.buy.price) }}</td>
+      <td class="num mono">{% if v.error %}<span class="na">sin datos</span>{% else %}{{ px(p, v.last_price) }}<br><span class="small faint">{{ v.last_date }}</span>{% endif %}</td>
+      <td class="num mono">{{ px(p, v.stop) }}<br><span class="small faint">+2R {{ fmt(p.level(2)) }} · +3R {{ fmt(p.level(3)) }}</span></td>
+      <td class="num mono">{{ ('%g' | format(v.shares_open)) | replace('.', ',') }} / {{ ('%g' | format(p.buy.shares)) | replace('.', ',') }}</td>
+      <td class="num mono">{{ eur(v.pnl_eur) }}</td>
+      <td class="num mono {{ v.r_multiple | sign_class }}">{{ ('%+.2f' | format(v.r_multiple)) | replace('.', ',') }}R</td>
+      <td class="small">{% if v.closed %}Cerrada {{ v.exit_date }}{% else %}Abierta · {{ v.sessions }} sesiones{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% for v in mine %}
+<details class="panel small" style="margin-top:8px"><summary>#{{ v.position.id }} {{ v.position.ticker }} · historial</summary>
+  <ul style="margin:6px 0 0">{% for e in v.events %}<li><span class="mono">{{ e.date }}</span> · {{ e.text }}</li>{% endfor %}</ul>
+</details>
+{% endfor %}
+{% endfor %}
+
+<div class="panel small" style="margin-top:16px">
+  <div class="label">Reglas de salida</div>
+  <ol style="margin:6px 0 0">
+    <li><b>Stop:</b> si el mínimo toca el stop, se vende todo.</li>
+    <li><b>Ruptura fallida:</b> si se compró sobre el pivote y en las 5 primeras sesiones cierra bajo él, se vende todo.</li>
+    <li><b>+2R:</b> el stop sube al precio de entrada. <b>+3R:</b> se vende la mitad.</li>
+    <li><b>Resto:</b> tras vender la mitad, se vende al primer cierre bajo la SMA50.</li>
+  </ol>
+  <p class="faint" style="margin:6px 0 0">R = lo arriesgado (entrada − stop inicial, con las comisiones). En las simuladas las reglas se aplican solas con los datos diarios desde la sesión siguiente a la compra; en las reales solo avisan. Resultados en euros netos de comisiones y al cambio de cada día; las posiciones abiertas, como si se vendieran al último precio.</p>
+</div>
+</main>
+</body>
+</html>

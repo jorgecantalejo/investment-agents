@@ -9,6 +9,8 @@ cd "$PROJECT_DIR"
 # Si el screening falla, la web publica el último completo que haya guardado
 "$PROJECT_DIR/.venv/bin/python" -m src.main --vcp || echo "Screening VCP con errores: la web usará el último completo"
 "$PROJECT_DIR/.venv/bin/python" -m src.main --site
+# Cartera de seguimiento (privada: data/ y reports/ no se suben)
+"$PROJECT_DIR/.venv/bin/python" -m src.cartera || echo "Cartera con errores: revisa python -m src.cartera"
 git add docs
 if git diff --cached --quiet -- docs; then
   echo "Sin cambios en docs/: nada que publicar"
