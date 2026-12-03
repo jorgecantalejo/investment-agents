@@ -135,6 +135,7 @@ def test_recent_breakout_above_the_pivot_with_volume():
     r = reading_for(vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0))
     assert r.status == "ruptura"
     assert r.breakout_date is not None and r.breakout_volume_ratio > 1.4
+    assert r.breakout_volume == 2_000_000 and r.last_volume == 2_000_000 and r.avg_volume > 0
     assert 0 < r.pivot_distance_pct < 5
     assert [round(d) for d in r.pattern.depths] == [26, 13, 6]  # el patrón de antes de romper
 
@@ -250,6 +251,9 @@ def test_site_page_shows_candidates_with_chart_and_reasons(tmp_path):
     assert "Vcp Corp" in page and "Cerca del pivote" in page and "Ruptura" in page
     assert page.count('class="tchart"') == 2  # un gráfico por candidato
     assert "medias desordenadas" in page  # el motivo de la descartada
+    assert "Volumen última sesión" in page and "Objetivo de ruptura" in page and "Día de ruptura" in page
+    vcp_row = next(r for r in res.rows if r.ticker == "VCP")
+    assert vcp_row.volume_target == round(vcp_row.avg_volume * 1.4)
 
 
 def test_us_prices_get_a_eur_orientation(tmp_path):

@@ -482,6 +482,10 @@ class VcpCandidate(BaseModel):
     volume_dryup: bool | None = None
     breakout_date: str | None = None
     breakout_volume_ratio: float | None = None
+    last_volume: float | None = Field(None, description="Volumen (acciones) de la última sesión")
+    avg_volume: float | None = Field(None, description="Volumen medio de 50 sesiones (acciones)")
+    volume_target: float | None = Field(None, description="Volumen mínimo para confirmar una ruptura: múltiplo × media de 50")
+    breakout_volume: float | None = Field(None, description="Volumen del día de la ruptura (acciones)")
     stale_cache: bool = False
     chart: VcpChart | None = None
 

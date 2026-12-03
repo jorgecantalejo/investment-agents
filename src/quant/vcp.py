@@ -131,6 +131,9 @@ class VcpReading:
     breakout_volume_ratio: float | None = None
     pivot_distance_pct: float | None = None  # cierre frente al pivote (negativo = por debajo)
     volume_ratio: float | None = None  # volumen medio de `vol_short` / `vol_long` sesiones
+    last_volume: float | None = None  # volumen de la última sesión
+    avg_volume: float | None = None  # volumen medio de `vol_long` sesiones: referencia del volumen de ruptura
+    breakout_volume: float | None = None  # volumen del día de la ruptura
 
 
 def rs_score(close: pd.Series) -> float | None:
@@ -258,7 +261,8 @@ def classify(ohlcv: pd.DataFrame, trend: TrendTemplate, p: VcpParams) -> VcpRead
     """Estado de una acción que ya tiene su percentil de fuerza relativa."""
     vol = ohlcv["volume"]
     reading = VcpReading(status="fuera_tendencia", trend=trend,
-                         volume_ratio=round(float(vol.iloc[-p.vol_short:].mean() / vol.iloc[-p.vol_long:].mean()), 2))
+                         volume_ratio=round(float(vol.iloc[-p.vol_short:].mean() / vol.iloc[-p.vol_long:].mean()), 2),
+                         last_volume=float(vol.iloc[-1]), avg_volume=float(vol.iloc[-p.vol_long:].mean()))
     if trend.avg_turnover < p.min_avg_turnover:
         reading.status, reading.reasons = "iliquida", [f"negociación media de {trend.avg_turnover / 1e6:.1f} M al día (< {p.min_avg_turnover / 1e6:g} M)"]
         return reading
@@ -281,7 +285,7 @@ def classify(ohlcv: pd.DataFrame, trend: TrendTemplate, p: VcpParams) -> VcpRead
         day = crossed[0]
         reading.pattern = earlier
         reading.pivot_distance_pct = round((close / earlier.pivot - 1) * 100, 2)
-        reading.breakout_date = day
+        reading.breakout_date, reading.breakout_volume = day, float(vol.loc[day])
         reading.breakout_volume_ratio = round(float(vol.loc[day] / avg_vol.loc[day]), 2) if avg_vol.loc[day] > 0 else None
         if reading.pivot_distance_pct > p.max_extended_pct:
             reading.status = "extendida"
