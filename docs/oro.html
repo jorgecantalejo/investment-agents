@@ -177,6 +177,7 @@
   .st-entrada_pendiente::before, .st-mantener::before { background: var(--pos); }
   .st-salida_pendiente::before { background: var(--neg); }
   .st-sin_posicion::before { background: var(--faint); }
+  .vcp-sit { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 8px 8px 0; font-size: .92rem; }
   .checks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
   .checks > div { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
   .checks .v { font: 600 1rem var(--mono); margin-top: 2px; }
@@ -508,8 +509,8 @@
     <table class="data">
       <tr><th>Regla que genera la señal</th><td>Filtro: cierre &gt; SMA200. Entrada: cierre &gt; máximo de las 20 sesiones previas. Stop inicial: entrada − 2×ATR20. Salida: cierre ≤ stop o cierre &lt; mínimo de las 10 sesiones previas. Señales al cierre; ejecución en la apertura siguiente.</td></tr>
       <tr><th>Datos utilizados</th><td class="small">PPFB.DE · yfinance · velas diarias OHLC ajustadas · 2021-07-16 → 2026-12-03 (1373 sesiones)</td></tr>
-      <tr><th>Huella de los datos (SHA-256)</th><td class="mono small" style="word-break:break-all">85665a3142340f671768ef17b5e29c6399e2b378c65a9e395a0341cd6063a88c</td></tr>
-      <tr><th>Fecha de generación</th><td class="mono small">2026-12-03T21:59:35+01:00</td></tr>
+      <tr><th>Huella de los datos (SHA-256)</th><td class="mono small" style="word-break:break-all">8a31efd12d6bf3d682f11bdd6ad922b1f85960869dbbe35d76fdf77062a7b00d</td></tr>
+      <tr><th>Fecha de generación</th><td class="mono small">2026-12-03T22:05:33+01:00</td></tr>
     </table>
   </details>
   <p class="small faint" style="margin:10px 0 0">Experimental y teórica: la posición se reconstruye aplicando las reglas al histórico, no refleja tu cartera real. No ejecuta órdenes ni es asesoramiento financiero.</p>
@@ -691,7 +692,7 @@
 </div>
 <details class="panel" style="margin-top:12px"><summary>Cómo se calcula y limitaciones</summary>
   <ul class="small"><li>Cada fin de mes se mira si el factor subió o bajó en los 3 meses anteriores y qué hizo el oro en EUR el mes y el trimestre siguientes. Las variaciones muy pequeñas (banda plana) no cuentan en ningún régimen.</li><li>«Favorece» o «perjudica» compara la rentabilidad media a 3 meses del régimen actual con la del contrario. Hace falta una diferencia de al menos 1 pp, 24 meses en cada régimen y una solidez |t| ≥ 1.5; si no, «sin efecto claro».</li><li>La solidez (t) divide la diferencia de medias por su error estándar contando un tercio de los meses, porque las ventanas de 3 meses se solapan. |t| &lt; 1,5: puede ser ruido; 1,5-2: indicio; &gt; 2: diferencia consistente.</li><li>La correlación usa variaciones semanales de las últimas 52 semanas (no se calcula en datos mensuales).</li><li>Es estadística descriptiva del pasado, no una relación causal ni una previsión. No altera las señales de la estrategia.</li></ul>
-  <p class="small faint" style="margin:0">Precio del oro: Oro en EUR (futuro COMEX GC=F ÷ EUR/USD), equivalente a PPFB.DE. Generado 2026-12-03T21:59:35.</p>
+  <p class="small faint" style="margin:0">Precio del oro: Oro en EUR (futuro COMEX GC=F ÷ EUR/USD), equivalente a PPFB.DE. Generado 2026-12-03T22:05:33.</p>
 </details>
 
 <div class="panel disclaimer" style="margin-top:24px">
@@ -700,7 +701,7 @@
   tolerancia al riesgo de nadie. Los datos pueden contener errores o retrasos y los análisis de IA pueden equivocarse.
   Las rentabilidades pasadas no garantizan rentabilidades futuras.
 </div>
-<footer>Generado 2026-12-03T21:59:39 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
+<footer>Generado 2026-12-03T22:05:34 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
 </main>
 </body>
 </html>
