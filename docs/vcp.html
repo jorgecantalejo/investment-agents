@@ -177,6 +177,7 @@
   .st-entrada_pendiente::before, .st-mantener::before { background: var(--pos); }
   .st-salida_pendiente::before { background: var(--neg); }
   .st-sin_posicion::before { background: var(--faint); }
+  .vcp-sit { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 8px 8px 0; font-size: .92rem; }
   .checks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
   .checks > div { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
   .checks .v { font: 600 1rem var(--mono); margin-top: 2px; }
@@ -290,6 +291,7 @@
 <!-- ================= 1. CANDIDATOS ================= -->
 <div class="section-head" id="candidatos"><div><div class="eyebrow">1 · Candidatos</div><h2>En ruptura o cerca del pivote</h2></div><span class="small faint">Ordenados por cercanía al pivote · revisar siempre el gráfico</span></div>
 <div class="panel small" style="margin-bottom:12px"><b>Precios en euros (orientación).</b> Las acciones de EE. UU. se analizan en dólares, que es donde se forma el patrón; el «≈ €» es el pivote o el stop al cambio EUR/USD 1.0817 del 2026-12-03 y se mueve cada día con la divisa. La señal sigue siendo un cierre en dólares por encima del pivote. En Trade Republic, mejor coloca el stop al mismo % de riesgo bajo tu precio real de compra.</div>
+<div class="panel small" style="margin-bottom:12px; border-left:3px solid var(--neg)"><b>Ojo: el S&amp;P 500 está en régimen bajista</b> (estrategia al 0 %). En ese contexto la mayoría de las rupturas fallan: si entras, hazlo con menos tamaño y respeta el stop sin excepciones.</div>
 <div class="panel trend">
   <div class="trend-head">
     <div>
@@ -301,6 +303,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 307.45 $ (2026-12-02) · ≈ 284.24 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Comprar: la entrada es válida.</b> <span><b>Cuándo:</b> En la próxima sesión, mientras siga a menos de un 5 % sobre el pivote (hoy +2,4 %).</span> <span class="muted"><b>Por qué:</b> Rompió el pivote el 2026-12-01 con 1,8× el volumen medio: hay demanda real. Stop en el mínimo de la última contracción, un 9,1 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">300.39 $</div><div class="small mono">≈ 277.71 €</div><div class="small faint">cierre +2.4%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">272.98 $</div><div class="small mono">≈ 252.37 €</div><div class="small faint">−9.1% desde el pivote</div></div>
@@ -333,6 +336,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 353.96 $ (2026-12-02) · ≈ 327.23 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Comprar: la entrada es válida.</b> <span><b>Cuándo:</b> En la próxima sesión, mientras siga a menos de un 5 % sobre el pivote (hoy +1,9 %).</span> <span class="muted"><b>Por qué:</b> Rompió el pivote el 2026-11-25 con 2,22× el volumen medio: hay demanda real. Stop en el mínimo de la última contracción, un 6,4 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">347.42 $</div><div class="small mono">≈ 321.19 €</div><div class="small faint">cierre +1.9%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">325.16 $</div><div class="small mono">≈ 300.61 €</div><div class="small faint">−6.4% desde el pivote</div></div>
@@ -365,6 +369,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 45.27 € (2026-12-03)</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Esperar: no comprar todavía.</b> <span><b>Cuándo:</b> Solo si otra sesión cierra sobre el pivote con volumen ≥ objetivo (1,4× la media); si cierra bajo el pivote, descartarla.</span> <span class="muted"><b>Por qué:</b> Rompió el 2026-12-02 con solo 0,73× el volumen medio: sin respaldo, estas rupturas suelen fallar.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">45.16 €</div><div class="small faint">cierre +0.2%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">42.20 €</div><div class="small faint">−6.6% desde el pivote</div></div>
@@ -397,6 +402,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 98.42 € (2026-12-03)</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −1,1 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (15 % → 6 % → 5 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 5,7 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">99.54 €</div><div class="small faint">cierre -1.1%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">93.90 €</div><div class="small faint">−5.7% desde el pivote</div></div>
@@ -429,6 +435,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 215.67 $ (2026-12-02) · ≈ 199.39 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −1,2 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (13 % → 6 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 5,9 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">218.22 $</div><div class="small mono">≈ 201.74 €</div><div class="small faint">cierre -1.2%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">205.34 $</div><div class="small mono">≈ 189.84 €</div><div class="small faint">−5.9% desde el pivote</div></div>
@@ -461,6 +468,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 140.68 $ (2026-12-02) · ≈ 130.06 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −2,0 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (15 % → 8 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 8,2 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">143.55 $</div><div class="small mono">≈ 132.71 €</div><div class="small faint">cierre -2.0%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">131.76 $</div><div class="small mono">≈ 121.81 €</div><div class="small faint">−8.2% desde el pivote</div></div>
@@ -493,6 +501,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 80.92 € (2026-12-03)</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −2,2 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (10 % → 7 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 7,1 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">82.72 €</div><div class="small faint">cierre -2.2%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">76.85 €</div><div class="small faint">−7.1% desde el pivote</div></div>
@@ -525,6 +534,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 245.24 $ (2026-12-02) · ≈ 226.72 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −2,4 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (10 % → 4 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 5 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">251.26 $</div><div class="small mono">≈ 232.29 €</div><div class="small faint">cierre -2.4%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">238.59 $</div><div class="small mono">≈ 220.58 €</div><div class="small faint">−5.0% desde el pivote</div></div>
@@ -557,6 +567,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 153.42 $ (2026-12-02) · ≈ 141.84 €</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −3,1 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (13 % → 9 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 8,6 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">158.40 $</div><div class="small mono">≈ 146.44 €</div><div class="small faint">cierre -3.1%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">144.83 $</div><div class="small mono">≈ 133.89 €</div><div class="small faint">−8.6% desde el pivote</div></div>
@@ -589,6 +600,7 @@
       <div class="small faint mono" style="margin-top:4px">Cierre 291.20 € (2026-12-03)</div>
     </div>
   </div>
+  <div class="vcp-sit"><b>Vigilar y tener la orden preparada.</b> <span><b>Cuándo:</b> El día que cierre por encima del pivote (hoy a −3,3 %) con volumen ≥ objetivo (1,4× la media); comprar en esa sesión o en la siguiente.</span> <span class="muted"><b>Por qué:</b> Base tensa (8 % → 5 % → 4 %), con el volumen seco: solo falta la ruptura con volumen que confirme la demanda. Stop en el mínimo de la última contracción, un 3,9 % bajo el pivote.</span></div>
   <div class="checks">
     <div><div class="label">Pivote</div><div class="v">301.20 €</div><div class="small faint">cierre -3.3%</div></div>
     <div><div class="label">Stop (mín. última contracción)</div><div class="v">289.40 €</div><div class="small faint">−3.9% desde el pivote</div></div>
@@ -615,7 +627,7 @@
 <div class="section-head" id="vigilancia"><div><div class="eyebrow">2 · Vigilancia</div><h2>En formación y extendidas</h2></div></div>
 <div class="panel" style="padding:0; overflow:hidden">
   <div class="table-wrap"><table class="data">
-    <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th></tr>
+    <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th><th>Qué hacer</th></tr>
     <tr>
       <td><b>ARGX.BR</b> <span class="small muted">Argenx</span><br><span class="small faint">Europa</span></td>
       <td><span class="pill vcp-extendida">Extendida</span></td>
@@ -624,6 +636,7 @@
       <td class="num mono">849.60 €</td>
       <td class="mono small">21% → 5%</td>
       <td class="num mono">P99</td>
+      <td class="small"><b>No perseguirla.</b> Esperar a que forme una base nueva.<br><span class="faint">Ya está +20,7 % sobre el pivote: el stop quedaría demasiado lejos de la entrada.</span></td>
     </tr>
   </table></div>
   <p class="small faint" style="margin:0; padding:10px 14px; border-top:1px solid var(--border)">En formación: VCP válido pero el cierre está más de un 5.0% bajo el pivote. Extendida: ya rompió y está más de un 5.0% por encima: comprar ahí empeora mucho la relación entre el stop y la entrada.</p>
@@ -671,7 +684,7 @@
   tolerancia al riesgo de nadie. Los datos pueden contener errores o retrasos y los análisis de IA pueden equivocarse.
   Las rentabilidades pasadas no garantizan rentabilidades futuras.
 </div>
-<footer>Generado 2026-12-03T21:59:39 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
+<footer>Generado 2026-12-03T22:05:34 · análisis 20261121-182309-847ff2-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
 </main>
 </body>
 </html>
