@@ -76,6 +76,9 @@ def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: 
         ticker=meta["ticker"], name=meta["nombre"], market=meta["mercado"], sector=meta["sector"], indices=meta["indices"],
         status=reading.status, reasons=reading.reasons, last_date=ohlcv.index[-1].strftime("%Y-%m-%d"),
         close=round(float(ohlcv["close"].iloc[-1]), 4), volume_ratio=reading.volume_ratio, stale_cache=stale,
+        last_volume=round_or_none(reading.last_volume, 0), avg_volume=round_or_none(reading.avg_volume, 0),
+        volume_target=round_or_none(reading.avg_volume * cfg.breakout_volume_ratio if reading.avg_volume else None, 0),
+        breakout_volume=round_or_none(reading.breakout_volume, 0),
     )
     if t is not None:
         row.rs_percentile = t.rs_percentile
@@ -195,6 +198,8 @@ CSV_COLUMNS = [
     ("contracciones_pct", lambda r, res: " > ".join(f"{c.depth_pct:g}" for c in r.contractions)),
     ("inicio_base", lambda r, res: r.base_start), ("sesiones_base", lambda r, res: r.base_sessions),
     ("volumen_seco", lambda r, res: r.volume_dryup), ("volumen_10_50", lambda r, res: r.volume_ratio),
+    ("volumen_ultima_sesion", lambda r, res: r.last_volume), ("volumen_medio_50", lambda r, res: r.avg_volume),
+    ("volumen_objetivo_ruptura", lambda r, res: r.volume_target), ("volumen_dia_ruptura", lambda r, res: r.breakout_volume),
     ("fecha_ruptura", lambda r, res: r.breakout_date), ("volumen_ruptura_x", lambda r, res: r.breakout_volume_ratio),
     ("fuerza_relativa_pct", lambda r, res: r.rs_percentile), ("sobre_minimo_52s_pct", lambda r, res: r.above_low_pct),
     ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),

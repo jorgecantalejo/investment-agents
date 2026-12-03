@@ -31,6 +31,17 @@ def _num(value: float | None, digits: int = 2) -> str:
     return f"{value:,.{digits}f}".replace(",", " ")
 
 
+def _shares(value: float | None) -> str:
+    """Volumen en acciones, abreviado: 1,25 M · 830 k."""
+    if value is None:
+        return "—"
+    if value >= 1e6:
+        return f"{value / 1e6:.2f} M".replace(".", ",")
+    if value >= 1e3:
+        return f"{value / 1e3:.0f} k"
+    return f"{value:.0f}"
+
+
 def _sign_class(value: float | None) -> str:
     if value is None:
         return "na"
@@ -54,6 +65,7 @@ def make_env(templates_dir: Path) -> Environment:
     env.filters.update(
         pct=_pct,
         num=_num,
+        shares=_shares,
         sign_class=_sign_class,
         score_class=_score_class,
         action_label=lambda a: ACTION_LABELS.get(a, a or "—"),
