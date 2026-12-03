@@ -14,7 +14,7 @@ import pandas as pd
 from src.config.models import VcpScreenConfig
 from src.core.errors import MarketDataError
 from src.market.service import MarketDataService
-from src.models import VcpCandidate, VcpChart, VcpContraction, VcpScreenResult
+from src.models import VcpCandidate, VcpChart, VcpContraction, VcpScreenResult, VcpSituation
 from src.quant.trend import round_or_none
 from src.quant.trend_snapshot import drop_incomplete_bar
 from src.quant.vcp import STATUSES, VcpParams, VcpReading, classify, rs_percentiles, trend_template
@@ -70,6 +70,48 @@ def _chart(ohlcv: pd.DataFrame, cfg: VcpScreenConfig) -> VcpChart:
                     sma_short=[round_or_none(v, 4) for v in sma.loc[tail.index]])
 
 
+def _n(value: float) -> str:
+    return f"{value:g}".replace(".", ",")
+
+
+def _pct(value: float) -> str:
+    return f"{value:+.1f} %".replace(".", ",").replace("-", "−")
+
+
+def situation(row: VcpCandidate, cfg: VcpScreenConfig) -> VcpSituation | None:
+    """Qué hacer, cuándo y por qué según el estado; None si no es candidata ni está en vigilancia."""
+    if row.pivot is None or row.pivot_distance_pct is None:
+        return None
+    dist, mult, ext = _pct(row.pivot_distance_pct), _n(cfg.breakout_volume_ratio), _n(cfg.max_extended_pct)
+    stop = f"Stop en el mínimo de la última contracción, un {_n(row.risk_pct)} % bajo el pivote." if row.risk_pct else ""
+    depths = " → ".join(f"{c.depth_pct:.0f} %" for c in row.contractions)
+    if row.status == "ruptura":
+        ratio = row.breakout_volume_ratio
+        if ratio is not None and ratio >= cfg.breakout_volume_ratio:
+            return VcpSituation(
+                what="Comprar: la entrada es válida.",
+                when=f"En la próxima sesión, mientras siga a menos de un {ext} % sobre el pivote (hoy {dist}).",
+                why=f"Rompió el pivote el {row.breakout_date} con {_n(ratio)}× el volumen medio: hay demanda real. {stop}".strip())
+        vol = f"solo {_n(ratio)}×" if ratio is not None else "sin dato de"
+        return VcpSituation(
+            what="Esperar: no comprar todavía.",
+            when=f"Solo si otra sesión cierra sobre el pivote con volumen ≥ objetivo ({mult}× la media); si cierra bajo el pivote, descartarla.",
+            why=f"Rompió el {row.breakout_date} con {vol} el volumen medio: sin respaldo, estas rupturas suelen fallar.")
+    if row.status == "cerca_pivote":
+        dry = ", con el volumen seco" if row.volume_dryup else ""
+        return VcpSituation(
+            what="Vigilar y tener la orden preparada.",
+            when=f"El día que cierre por encima del pivote (hoy a {dist}) con volumen ≥ objetivo ({mult}× la media); comprar en esa sesión o en la siguiente.",
+            why=f"Base tensa ({depths}){dry}: solo falta la ruptura con volumen que confirme la demanda. {stop}".strip())
+    if row.status == "en_formacion":
+        return VcpSituation(what="Solo vigilar.", when=f"Cuando se acerque a menos de un {_n(cfg.near_pivot_pct)} % del pivote.",
+                            why=f"Patrón válido, pero aún lejos del pivote ({dist}).")
+    if row.status == "extendida":
+        return VcpSituation(what="No perseguirla.", when="Esperar a que forme una base nueva.",
+                            why=f"Ya está {dist} sobre el pivote: el stop quedaría demasiado lejos de la entrada.")
+    return None
+
+
 def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: bool, cfg: VcpScreenConfig) -> VcpCandidate:
     t, pat = reading.trend, reading.pattern
     row = VcpCandidate(
@@ -94,6 +136,7 @@ def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: 
         row.breakout_date, row.breakout_volume_ratio = reading.breakout_date.strftime("%Y-%m-%d"), reading.breakout_volume_ratio
     if reading.status in CHART_STATUSES:
         row.chart = _chart(ohlcv, cfg)
+    row.situation = situation(row, cfg)
     return row
 
 
@@ -203,6 +246,8 @@ CSV_COLUMNS = [
     ("fecha_ruptura", lambda r, res: r.breakout_date), ("volumen_ruptura_x", lambda r, res: r.breakout_volume_ratio),
     ("fuerza_relativa_pct", lambda r, res: r.rs_percentile), ("sobre_minimo_52s_pct", lambda r, res: r.above_low_pct),
     ("bajo_maximo_52s_pct", lambda r, res: r.below_high_pct), ("negociacion_media_m", lambda r, res: r.avg_turnover_m),
+    ("que_hacer", lambda r, res: r.situation and r.situation.what), ("cuando", lambda r, res: r.situation and r.situation.when),
+    ("por_que", lambda r, res: r.situation and r.situation.why),
     ("cache_caducada", lambda r, res: r.stale_cache), ("indices", lambda r, res: r.indices),
 ]
 
