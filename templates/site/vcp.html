@@ -34,6 +34,19 @@
 {% if r.situation.what.startswith('Vigilar') %}{% set g.watch = g.watch + [r] %}{% elif r.situation.what.startswith('Esperar') %}{% set g.wait = g.wait + [r] %}{% elif r.situation.what.startswith('Entrada') %}{% set g.enter = g.enter + [r] %}{% endif %}
 {% endfor %}
 {% set gone = holdings | reject('in', held | map(attribute='ticker') | list) | list %}
+{% for r in g.enter %}
+<div class="panel" style="border-left:3px solid var(--pos); margin-bottom:12px">
+  <div class="eyebrow" style="color:var(--pos)">Oportunidad</div>
+  <div style="font-size:1.3rem; font-weight:700"><a href="#c-{{ r.ticker }}">{{ r.ticker }}</a> <span class="muted" style="font-size:1rem; font-weight:500">{{ r.name }}</span></div>
+  <div class="small" style="margin:4px 0 8px">{{ r.situation.what }} {{ r.situation.when }}</div>
+  <div class="checks">
+    <div><div class="label">Pivote</div><div class="v">{{ px(r, r.pivot) }}</div><div class="small mono">{{ eur(r, r.pivot) }}</div></div>
+    <div><div class="label">Compra máxima</div><div class="v">{{ px(r, r.max_entry) if r.max_entry else '—' }}</div><div class="small mono">{{ eur(r, r.max_entry) if r.max_entry else '' }}</div></div>
+    <div><div class="label">Stop loss</div><div class="v">{{ px(r, r.stop) }}</div><div class="small mono">{{ eur(r, r.stop) }}</div><div class="small faint">−{{ '%.1f' | format((r.max_entry - r.stop) / r.max_entry * 100 if r.max_entry else r.risk_pct) }} % desde la compra máxima</div></div>
+    <div><div class="label">Volumen de ruptura</div><div class="v">{{ '%.0f' | format(r.breakout_volume_ratio * 100) if r.breakout_volume_ratio else '—' }} %</div><div class="small faint">de la media de {{ prm.vol_long }} sesiones (mín. {{ '%.0f' | format(prm.breakout_volume_ratio * 100) }} %)</div></div>
+  </div>
+</div>
+{% endfor %}
 <div class="panel" id="resumen">
   <div class="eyebrow">Resumen</div>
   <table class="data" style="margin-top:6px">
