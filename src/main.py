@@ -36,6 +36,7 @@ from src.quant.trend_snapshot import build_trend_strategy
 from src.quant.vcp_snapshot import build_vcp_screen, load_latest, save_result, write_csv
 from src.reporting.builder import ACTION_LABELS, TREND_STATE_LABELS, VCP_STATUS_LABELS
 from src.reporting.html import write_report, write_strategy_report
+from src.cartera.book import Book
 from src.reporting.site import GOLD_ASSET_ID, SP500_ASSET_ID, build_site
 from src.settings import PROJECT_ROOT, Settings, load_settings
 from src.storage.run_store import RunStore
@@ -171,8 +172,13 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
     sp500 = next((n for n, s in config.regime_strategies.items() if s.asset_id == SP500_ASSET_ID and s.enabled), None)
     regime = build_regime_strategy(sp500, config.regime_strategies[sp500], service) if sp500 else None
     vcp = load_latest(settings.runs_dir) if config.vcp_screen and config.vcp_screen.enabled else None
+    # Solo los tickers de la cartera (sin importes): la web es pública
+    book = settings.data_dir / "cartera.json"
+    holdings = sorted({p.ticker for p in Book.model_validate_json(book.read_text(encoding="utf-8")).positions
+                       if not p.sells_all()}) if book.exists() else []
     try:
-        paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp)
+        paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp,
+                           holdings=holdings)
     except ReportError as exc:
         logger.error("%s", exc)
         return EXIT_REPORT

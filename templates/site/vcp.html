@@ -9,37 +9,49 @@
 <div class="page-head">
   <div class="eyebrow">Renta variable · EE. UU. y Europa</div>
   <h1>Candidatos VCP</h1>
-  <div class="updated">
-    {% if v %}
-    <span>Screening <b>{{ v.generated_at[:10] }}</b></span>
-    {% for m, d in v.data_dates.items() %}<span>{{ m }}: datos a <b>{{ d }}</b></span>{% endfor %}
-    <span>{{ v.universe_size }} acciones</span>
-    {% endif %}
-  </div>
-  <nav class="small" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap"><a href="#candidatos">1 · Candidatos</a><a href="#vigilancia">2 · En formación y extendidas</a><a href="#resto">3 · Resto del universo</a><a href="#reglas">4 · Reglas</a></nav>
+  <nav class="small" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap"><a href="#resumen">Resumen</a><a href="#candidatos">1 · Candidatos</a><a href="#vigilancia">2 · En formación y extendidas</a><a href="#resto">3 · Resto del universo</a><a href="#reglas">4 · Reglas</a></nav>
 </div>
 
 {% if not v %}
 <div class="panel"><p class="na" style="margin:0">Aún no hay ningún screening VCP completo. Se genera con <span class="mono">python -m src.main --vcp</span>.</p></div>
 {% else %}
-<div class="panel small" style="display:flex; flex-wrap:wrap; gap:8px">
-  {% for s, n in v.counts.items() %}<span class="pill vcp-{{ s }}">{{ s | vcp_status }} · {{ n }}</span>{% endfor %}
+{% set reg = sp500_regime if sp500_regime and not sp500_regime.error else none %}
+{% set candidates = v.by_status('ruptura', 'cerca_pivote', 'en_formacion', 'extendida') %}
+<div class="panel" style="display:flex; flex-wrap:wrap; gap:10px 28px; margin-bottom:12px">
+  <div><div class="label">S&amp;P 500</div><div class="v {{ 'neg' if reg and reg.exposure == 0 else '' }}">{% if reg %}{{ 'Régimen bajista' if reg.exposure == 0 else 'Régimen ' ~ reg.exposure ~ ' %' }}{% else %}—{% endif %}</div>{% if reg %}<div class="small faint">estrategia al {{ reg.exposure }} % · <a href="sp500.html">ver</a></div>{% endif %}</div>
+  <div><div class="label">EUR/USD</div><div class="v mono">{% if v.eur_rates and v.eur_rates.get('USD') %}{{ '%.4f' | format(v.eur_rates['USD']) }}{% else %}—{% endif %}</div><div class="small faint">{{ v.eur_rates_date or '' }} · para el «≈ €»</div></div>
+  <div><div class="label">Análisis</div><div class="v">{{ v.generated_at[:10] }}</div><div class="small faint">{% for m, d in v.data_dates.items() %}{{ m }}: cierre {{ d }}{{ ' · ' if not loop.last else '' }}{% endfor %}</div></div>
+</div>
+{% if reg and reg.exposure == 0 %}
+<div class="panel small" style="margin-bottom:12px; border-left:3px solid var(--neg)"><b>Ojo: el S&amp;P 500 está en régimen bajista.</b> En ese contexto la mayoría de las rupturas fallan: si entras, hazlo con menos tamaño y respeta el stop sin excepciones.</div>
+{% endif %}
+
+{% macro links(rows) %}{% for r in rows %}<a href="#c-{{ r.ticker }}"><b>{{ r.ticker }}</b></a> <span class="small muted">{{ r.name }}</span>{{ ' · ' if not loop.last else '' }}{% else %}<span class="faint">Ninguna</span>{% endfor %}{% endmacro %}
+{% set held = candidates | selectattr('ticker', 'in', holdings) | list %}
+{% set free = candidates | rejectattr('ticker', 'in', holdings) | list %}
+{% set g = namespace(watch=[], wait=[], enter=[]) %}
+{% for r in free if r.situation %}
+{% if r.situation.what.startswith('Vigilar') %}{% set g.watch = g.watch + [r] %}{% elif r.situation.what.startswith('Esperar') %}{% set g.wait = g.wait + [r] %}{% elif r.situation.what.startswith('Entrada') %}{% set g.enter = g.enter + [r] %}{% endif %}
+{% endfor %}
+{% set gone = holdings | reject('in', held | map(attribute='ticker') | list) | list %}
+<div class="panel" id="resumen">
+  <div class="eyebrow">Resumen</div>
+  <table class="data" style="margin-top:6px">
+    <tr><th style="width:9rem">En cartera</th><td>{% if held or not gone %}{{ links(held) }}{% endif %}{% for t in gone %}{{ ' · ' if held or not loop.first else '' }}<b>{{ t }}</b> <span class="small faint">(ya no sale en el screening)</span>{% endfor %}</td></tr>
+    {% if g.enter %}<tr><th>Entrada posible</th><td>{{ links(g.enter) }}</td></tr>{% endif %}
+    <tr><th>Vigilar</th><td>{{ links(g.watch) }}</td></tr>
+    <tr><th>Esperar</th><td>{{ links(g.wait) }}</td></tr>
+  </table>
 </div>
 
 <!-- ================= 1. CANDIDATOS ================= -->
 {% set top = v.by_status('ruptura', 'cerca_pivote') %}
 <div class="section-head" id="candidatos"><div><div class="eyebrow">1 · Candidatos</div><h2>En ruptura o cerca del pivote</h2></div><span class="small faint">Ordenados por cercanía al pivote · revisar siempre el gráfico</span></div>
-{% if v.eur_rates %}
-<div class="panel small" style="margin-bottom:12px"><b>Precios en euros (orientación).</b> Las acciones de EE. UU. se analizan en dólares, que es donde se forma el patrón; el «≈ €» es el pivote o el stop al cambio {% for c, rate in v.eur_rates.items() %}EUR/{{ c }} {{ '%.4f' | format(rate) }}{{ ', ' if not loop.last else '' }}{% endfor %} del {{ v.eur_rates_date }} y se mueve cada día con la divisa. La señal sigue siendo un cierre en dólares por encima del pivote. En Trade Republic, mejor coloca el stop al mismo % de riesgo bajo tu precio real de compra.</div>
-{% endif %}
-{% if top and sp500_regime and not sp500_regime.error and sp500_regime.exposure == 0 %}
-<div class="panel small" style="margin-bottom:12px; border-left:3px solid var(--neg)"><b>Ojo: el S&amp;P 500 está en régimen bajista</b> (estrategia al 0 %). En ese contexto la mayoría de las rupturas fallan: si entras, hazlo con menos tamaño y respeta el stop sin excepciones.</div>
-{% endif %}
 {% if not top %}
 <div class="panel"><p class="na" style="margin:0">Ninguna acción cumple hoy el Trend Template con un VCP tenso cerca del pivote. Es normal en mercados débiles o justo después de una oleada de rupturas.</p></div>
 {% endif %}
 {% for r in top %}
-<div class="panel trend">
+<div class="panel trend" id="c-{{ r.ticker }}">
   <div class="trend-head">
     <div>
       <div class="label">{{ r.market }} · {{ r.sector or '—' }} · {{ r.indices | replace(';', ', ') }}</div>
@@ -90,7 +102,7 @@
   <div class="table-wrap"><table class="data">
     <tr><th>Acción</th><th>Estado</th><th class="num">Cierre</th><th class="num">Pivote</th><th class="num">vs pivote</th><th class="num">Stop</th><th>Contracciones</th><th class="num">FR</th><th>Qué hacer</th></tr>
     {% for r in forming + extended %}
-    <tr>
+    <tr id="c-{{ r.ticker }}">
       <td><b>{{ r.ticker }}</b> <span class="small muted">{{ r.name }}</span><br><span class="small faint">{{ r.market }}</span></td>
       <td><span class="pill vcp-{{ r.status }}">{{ r.status | vcp_status }}</span></td>
       <td class="num mono">{{ px(r, r.close) }}</td><td class="num mono">{{ px(r, r.pivot) }}{% if v.in_eur(r.pivot, r.currency) is not none %}<br><span class="small faint">{{ eur(r, r.pivot) }}</span>{% endif %}{% if r.max_entry %}<br><span class="small">máx. {{ px(r, r.max_entry) }}</span>{% endif %}</td>
