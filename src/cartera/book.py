@@ -16,6 +16,7 @@ los registra el usuario.
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from typing import Literal
 
 import pandas as pd
@@ -80,6 +81,13 @@ class Position(BaseModel):
 
 class Book(BaseModel):
     positions: list[Position] = Field(default_factory=list)
+
+    @classmethod
+    def open_tickers(cls, path: Path) -> list[str]:
+        """Tickers con posición abierta (sin importes): para la web pública y las alertas."""
+        if not path.exists():
+            return []
+        return sorted({p.ticker for p in cls.model_validate_json(path.read_text(encoding="utf-8")).positions if not p.sells_all()})
 
     def next_id(self) -> int:
         return max((p.id for p in self.positions), default=0) + 1
