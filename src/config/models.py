@@ -211,6 +211,8 @@ class VcpMarketConfig(_Strict):
 
     exchange_tz: str
     session_close: str = Field(pattern=r"^\d{2}:\d{2}$")
+    session_open: str = Field("09:00", pattern=r"^\d{2}:\d{2}$", description="Apertura real (alertas intradía: estimación del volumen)")
+    market_close: str = Field("17:30", pattern=r"^\d{2}:\d{2}$", description="Cierre real; `session_close` lleva margen por el retraso de los datos")
     currency: str = Field("EUR", pattern=r"^[A-Z]{3}$", description="Divisa de cotización; si no es EUR, la web da la orientación en euros")
 
 
@@ -224,7 +226,8 @@ class VcpScreenConfig(_Strict):
     universe: str = Field("estrategias/vcp_universo.csv", description="CSV con columnas ticker,nombre,mercado,sector,indices")
     history_period: str = Field("2y", description="Hacen falta al menos 222 sesiones (SMA200 y su pendiente)")
     markets: dict[str, VcpMarketConfig] = Field(default_factory=lambda: {
-        "EE. UU.": VcpMarketConfig(exchange_tz="America/New_York", session_close="16:30", currency="USD"),
+        "EE. UU.": VcpMarketConfig(exchange_tz="America/New_York", session_close="16:30", session_open="09:30",
+                                     market_close="16:00", currency="USD"),
         "Europa": VcpMarketConfig(exchange_tz="Europe/Berlin", session_close="17:45"),
     }, description="La fuerza relativa se mide dentro de cada mercado")
     sma_short: int = Field(50, ge=5)

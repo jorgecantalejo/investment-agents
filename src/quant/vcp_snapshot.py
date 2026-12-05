@@ -5,13 +5,13 @@ from __future__ import annotations
 import csv
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from src.config.models import VcpScreenConfig
+from src.config.models import VcpMarketConfig, VcpScreenConfig
 from src.core.errors import MarketDataError
 from src.market.service import MarketDataService
 from src.models import VcpCandidate, VcpChart, VcpContraction, VcpScreenResult, VcpSituation
@@ -176,8 +176,11 @@ def _row(meta: dict[str, str], reading: VcpReading, ohlcv: pd.DataFrame, stale: 
 
 
 def build_vcp_screen(cfg: VcpScreenConfig, service: MarketDataService, project_root: Path, tickers: list[str] | None = None,
-                     now: datetime | None = None) -> VcpScreenResult:
-    """Screening completo (o solo de `tickers`, para pruebas). Nunca lanza: los fallos quedan en `error` o en cada fila."""
+                     now: datetime | None = None, intraday: bool = False) -> VcpScreenResult:
+    """Screening completo (o solo de `tickers`, para pruebas). Nunca lanza: los fallos quedan en `error` o en cada fila.
+
+    `intraday`: con la sesión abierta conserva la vela de hoy (precio en directo) y estima su volumen del día completo
+    (ver `projected_volume`); es para las alertas, no se guarda."""
     now = now or datetime.now()
     path = (project_root / cfg.universe) if not Path(cfg.universe).is_absolute() else Path(cfg.universe)
     base = VcpScreenResult(name=cfg.name, generated_at=now.isoformat(timespec="seconds"), universe=cfg.universe,
@@ -203,7 +206,7 @@ def build_vcp_screen(cfg: VcpScreenConfig, service: MarketDataService, project_r
     except MarketDataError as exc:
         return base.model_copy(update={"error": str(exc)})
     try:
-        result = _evaluate(base, cfg, universe, data, errors)
+        result = _evaluate(base, cfg, universe, data, errors, intraday)
     except Exception as exc:  # un cálculo inesperado no debe tumbar la web
         logger.exception("Error calculando el screening VCP")
         return base.model_copy(update={"error": f"Error interno: {exc}"})
@@ -225,7 +228,30 @@ def _with_eur_rates(result: VcpScreenResult, service: MarketDataService, currenc
     return result.model_copy(update={"eur_rates": rates, "eur_rates_date": min(dates) if dates else None})
 
 
-def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[str, str]], data: dict, errors: dict[str, str]) -> VcpScreenResult:
+# Volumen acumulado típico (fracción del día) según la fracción de sesión transcurrida: curva en U, con la subasta de cierre
+VOLUME_CURVE = [(0.0, 0.0), (0.05, 0.10), (0.25, 0.32), (0.5, 0.52), (0.75, 0.70), (0.9, 0.82), (1.0, 1.0)]
+
+
+def session_fraction(market: VcpMarketConfig, now: datetime) -> float | None:
+    """Fracción de la sesión de hoy transcurrida (0-1), o None si el mercado no está abierto."""
+    local = now.astimezone(ZoneInfo(market.exchange_tz))
+    start, end = (datetime.combine(local.date(), time.fromisoformat(t), local.tzinfo) for t in (market.session_open, market.market_close))
+    if local.weekday() >= 5 or not start <= local < end:
+        return None
+    return (local - start) / (end - start)
+
+
+def projected_volume(volume: float, fraction: float) -> float:
+    """Volumen estimado del día completo a partir del acumulado hasta `fraction` de la sesión."""
+    for (x0, y0), (x1, y1) in zip(VOLUME_CURVE, VOLUME_CURVE[1:]):
+        if fraction <= x1:
+            done = y0 + (y1 - y0) * (fraction - x0) / (x1 - x0)
+            return volume / max(done, 0.05)
+    return volume
+
+
+def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[str, str]], data: dict, errors: dict[str, str],
+              intraday: bool = False) -> VcpScreenResult:
     p = params_from_config(cfg)
     rows: list[VcpCandidate] = []
     ready = []  # (meta, velas, caché caducada, trend template)
@@ -236,8 +262,14 @@ def _evaluate(base: VcpScreenResult, cfg: VcpScreenConfig, universe: list[dict[s
                                      indices=meta["indices"], status="sin_datos", reasons=[errors.get(ticker, "sin datos")]))
             continue
         market = cfg.markets[meta["mercado"]]
-        ohlcv, _ = drop_incomplete_bar(data[ticker].ohlc, _Session(market.exchange_tz, market.session_close),  # type: ignore[arg-type]
-                                       datetime.now(ZoneInfo(market.exchange_tz)))
+        now_local = datetime.now(ZoneInfo(market.exchange_tz))
+        fraction = session_fraction(market, now_local) if intraday else None
+        if fraction is not None and len(data[ticker].ohlc) and data[ticker].ohlc.index[-1].date() == now_local.date():
+            ohlcv = data[ticker].ohlc.copy()
+            ohlcv.iloc[-1, ohlcv.columns.get_loc("volume")] = projected_volume(float(ohlcv["volume"].iloc[-1]), fraction)
+        else:
+            ohlcv, _ = drop_incomplete_bar(data[ticker].ohlc, _Session(market.exchange_tz, market.session_close),  # type: ignore[arg-type]
+                                           now_local)
         trend = trend_template(ohlcv, p) if len(ohlcv) else None
         if trend is None:
             rows.append(VcpCandidate(ticker=ticker, name=meta["nombre"], market=meta["mercado"], sector=meta["sector"],

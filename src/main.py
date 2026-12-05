@@ -173,9 +173,7 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
     regime = build_regime_strategy(sp500, config.regime_strategies[sp500], service) if sp500 else None
     vcp = load_latest(settings.runs_dir) if config.vcp_screen and config.vcp_screen.enabled else None
     # Solo los tickers de la cartera (sin importes): la web es pública
-    book = settings.data_dir / "cartera.json"
-    holdings = sorted({p.ticker for p in Book.model_validate_json(book.read_text(encoding="utf-8")).positions
-                       if not p.sells_all()}) if book.exists() else []
+    holdings = Book.open_tickers(settings.data_dir / "cartera.json")
     try:
         paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp,
                            holdings=holdings)
