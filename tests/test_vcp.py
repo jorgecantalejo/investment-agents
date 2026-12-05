@@ -274,9 +274,12 @@ def test_us_prices_get_a_eur_orientation(tmp_path):
     assert float(row["pivote_eur"]) == round(us.pivot / 1.25, 2) and row["divisa"] == "USD"
 
     templates = Path(__file__).resolve().parent.parent / "templates"
-    build_site(tmp_path / "runs", templates, tmp_path / "site", None, None, vcp=res)
+    build_site(tmp_path / "runs", templates, tmp_path / "site", None, None, vcp=res, holdings=["BRK", "OLD"])
     page = (tmp_path / "site" / "vcp.html").read_text(encoding="utf-8")
-    assert "EUR/USD 1.2500" in page and page.count("≈ ") >= 3  # cierre, pivote y stop de la estadounidense
+    assert "1.2500" in page and page.count("≈ ") >= 3  # cierre, pivote y stop de la estadounidense
+    summary = page[page.index('id="resumen"'):page.index('id="candidatos"')]
+    held = summary[summary.index("En cartera"):summary.index("</tr>", summary.index("En cartera"))]
+    assert 'href="#c-BRK"' in held and "OLD" in held and "VCP" not in held and 'id="c-BRK"' in page
 
 
 def test_missing_fx_rate_keeps_local_prices_only(tmp_path):
