@@ -77,7 +77,7 @@ def make_env(templates_dir: Path) -> Environment:
         vcp_status=lambda v: VCP_STATUS_LABELS.get(v, v or "—"),
     )
     env.globals.update(gauge=charts.gauge, sparkline=charts.sparkline, score_ring=charts.score_ring, fg_label=charts.fear_greed_label,
-                       trend_chart=charts.trend_chart, r_bars=charts.r_bars, regime_chart=charts.regime_chart,
+                       trend_chart=charts.trend_chart, r_bars=charts.r_bars, regime_chart=charts.regime_chart, bitcoin_chart=charts.bitcoin_chart,
                        vcp_chart=charts.vcp_chart)
     return env
 

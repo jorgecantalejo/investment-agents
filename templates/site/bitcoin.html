@@ -1,0 +1,95 @@
+{% extends "site/_base.html" %}
+{% from "_macros.html" import signed, fg_card with context %}
+{% block title %}Bitcoin{% endblock %}
+{% block description %}Bitcoin: análisis semanal y lectura diaria de ciclo y valoración (múltiplo de Mayer, SMA 200 semanas, caída desde máximos, halving): qué esperar y si es momento de acumular o de vender.{% endblock %}
+{% block content %}
+{% set b = bitcoin %}
+{% set pill = {'acumular': 'st-entrada_pendiente', 'acumular_poco_a_poco': 'st-mantener', 'mantener': 'st-mantener', 'esperar': 'st-sin_posicion',
+               'no_ampliar': 'act-small_extra', 'vender_parcial': 'st-salida_pendiente'} %}
+<div class="page-head">
+  <div class="eyebrow">Alternativos · cripto</div>
+  <h1>Bitcoin</h1>
+  <div class="updated">
+    <span>BTC-USD{% if b and b.price_eur %} · BTC-EUR{% endif %}</span>
+    <span>Análisis <b>{{ date or '—' }}</b> (semanal)</span>
+    {% if b and b.last_date %}<span>Ciclo y valoración <b>{{ b.last_date }}</b> (diario)</span>{% endif %}
+  </div>
+  <nav class="small" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap"><a href="#veredicto">1 · ¿Comprar, acumular o vender?</a><a href="#ciclo">2 · Ciclo y valoración</a><a href="#esperar">3 · Qué esperar</a><a href="#analisis">4 · Análisis semanal</a><a href="#metodo">5 · Método</a></nav>
+</div>
+
+{% if not b or b.error %}
+<div class="panel"><p class="na" style="margin:0">insufficient_data · {{ b.error if b else 'No se ha calculado el ciclo de bitcoin.' }}</p></div>
+{% else %}
+<!-- ================= 1. VEREDICTO ================= -->
+<div class="section-head" id="veredicto"><div><div class="eyebrow">1 · Lectura de hoy</div><h2>¿Comprar, acumular o vender?</h2></div><span class="small faint">Reglas fijas en Python, solo con el precio · cierre del {{ b.last_date }}</span></div>
+<div class="panel trend">
+  <div class="trend-head">
+    <div>
+      <div class="label">Precio</div>
+      <div style="font-size:2.2rem; font-weight:700; line-height:1.1">{{ b.price_usd | num(0) }} $</div>
+      {% if b.price_eur %}<div class="small muted">{{ b.price_eur | num(0) }} € · {{ signed(b.drawdown_pct, '%', 0) }} desde el máximo</div>{% endif %}
+    </div>
+    <div style="text-align:right">
+      <div class="label">Lectura</div>
+      <div class="state"><span class="pill {{ pill[b.verdict_kind] }}">{{ b.verdict }}</span></div>
+      <div class="small faint" style="margin-top:4px">Valoración <b>{{ b.valuation_zone }}</b> · tendencia <b>{{ b.trend }}</b></div>
+    </div>
+  </div>
+  <ul class="small">{% for line in b.explanation %}<li>{{ line }}</li>{% endfor %}</ul>
+  <p class="small faint" style="margin:6px 0 0">Valoración × tendencia: barato y alcista → acumular · barato y bajista → acumular en tramos · neutral y alcista → aportaciones periódicas · neutral y bajista → esperar · caro → no ampliar · euforia (Mayer &gt; 2,4) → recoger beneficios parcialmente. Es una lectura orientativa, no una estrategia con backtest.</p>
+</div>
+
+<!-- ================= 2. CICLO ================= -->
+<div class="section-head" id="ciclo"><div><div class="eyebrow">2 · Ciclo y valoración</div><h2>Dónde está el precio respecto a sus medias largas</h2></div></div>
+<div class="kpis">
+  <div class="panel kpi"><div class="label">Múltiplo de Mayer</div><div class="value">{{ '%.2f' | format(b.mayer) }}</div><div class="delta muted">SMA 200 días {{ b.sma200d | num(0) }} $</div><div class="hint">Precio / SMA 200 días. &lt; 1 barato, &gt; 2,4 euforia.</div></div>
+  <div class="panel kpi"><div class="label">Precio / SMA 200 semanas</div><div class="value">{{ '%.2f' | format(b.price_to_200w) }}</div><div class="delta muted">SMA 200 semanas {{ b.sma200w | num(0) }} $</div><div class="hint">Ha hecho de suelo en cada ciclo; solo el {{ b.share_days_below_200w_pct | num(0) }} % de los días de la historia ha cotizado por debajo.</div></div>
+  <div class="panel kpi"><div class="label">Caída desde el máximo</div><div class="value">{{ signed(b.drawdown_pct, '%', 0) }}</div><div class="delta muted">Máximo {{ b.ath | num(0) }} $ · {{ b.ath_date }}</div><div class="hint">Los mercados bajistas anteriores tocaron fondo con caídas del 75-85 %.</div></div>
+  <div class="panel kpi"><div class="label">Halving</div><div class="value">día {{ b.days_since_halving }}</div><div class="delta muted">desde el {{ b.halving_date }} · próximo {{ b.next_halving }}</div><div class="hint">Techos anteriores hacia los días 370-550; suelos hacia los días 900-1 000.</div></div>
+</div>
+<div class="kpis">
+  <div class="panel kpi"><div class="label">Tendencia semanal</div><div class="value">{{ b.trend }}</div><div class="delta muted">SMA 50 semanas {{ b.sma50w | num(0) }} $ ({{ 'sube' if b.sma50w_rising else 'baja' }})</div><div class="hint">Alcista: precio sobre la SMA 50 semanas y la media subiendo.</div></div>
+  <div class="panel kpi"><div class="label">RSI 14 semanal</div><div class="value">{{ b.rsi_weekly | num(0) }}</div><div class="delta muted">{{ 'sobreventa' if b.rsi_weekly is not none and b.rsi_weekly < 30 else ('sobrecompra' if b.rsi_weekly is not none and b.rsi_weekly > 70 else 'zona media') }}</div><div class="hint">&lt; 30 ha coincidido con capitulaciones; &gt; 70 con fases de euforia.</div></div>
+  {{ fg_card(indicators.get('fear_greed_crypto'), 'Miedo y codicia · cripto') }}
+</div>
+<div class="panel" style="margin-top:12px">
+  <div class="legend">
+    <span><i class="sw" style="border-color:#3987e5"></i>Cierre semanal</span>
+    <span><i class="sw" style="border-color:#9a7bd8; border-top-style:dashed"></i>SMA 200 días</span>
+    <span><i class="sw" style="border-color:#d95926"></i>SMA 200 semanas</span>
+    <span class="faint">Escala logarítmica · últimos {{ (b.chart.dates | length / 52) | round | int }} años</span>
+  </div>
+  <div class="chart-box">{{ bitcoin_chart(b.chart, 'Bitcoin: cierre semanal con la SMA 200 días y la SMA 200 semanas (escala logarítmica)') }}</div>
+</div>
+
+<!-- ================= 3. QUÉ ESPERAR ================= -->
+<div class="section-head" id="esperar"><div><div class="eyebrow">3 · Qué esperar</div><h2>Qué pasó después en situaciones parecidas</h2></div><span class="small faint">BTC-USD desde {{ b.since }} · rentabilidad posterior a 3 y 12 meses</span></div>
+{% for title, zones in [('Según el múltiplo de Mayer', b.mayer_zones), ('Según la caída desde el máximo', b.drawdown_zones), ('Según el año del ciclo del halving', b.halving_zones)] %}
+<div class="panel" style="padding:0; overflow:hidden; margin-top:12px">
+  <div class="table-wrap"><table class="data">
+    <tr><th>{{ title }}</th><th class="num">Días</th><th class="num">Mediana 3 m</th><th class="num">Mediana 12 m</th><th class="num">% en positivo a 12 m</th><th class="num">Peor 12 m</th></tr>
+    {% for z in zones %}
+    <tr{% if z.current %} style="background:var(--pos-soft)"{% endif %}><td>{% if z.current %}<b>▶ {{ z.label }} (hoy)</b>{% else %}{{ z.label }}{% endif %}</td><td class="num">{{ z.days }}</td><td class="num">{{ signed(z.median_3m_pct, '%', 0) }}</td><td class="num">{{ signed(z.median_12m_pct, '%', 0) }}</td><td class="num">{{ z.up_share_12m_pct | num(0) }}{% if z.up_share_12m_pct is not none %} %{% endif %}</td><td class="num">{{ signed(z.worst_12m_pct, '%', 0) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endfor %}
+<p class="small faint">Cuidado al leerlo: son días solapados de solo tres ciclos completos, así que cada fila equivale a unos pocos episodios independientes. Que el pasado fuera bueno desde una zona no garantiza nada; el «peor 12 m» da una idea de cuánto más puede caer antes de recuperarse.</p>
+
+<!-- ================= 4. ANÁLISIS ================= -->
+<div class="section-head" id="analisis"><div><div class="eyebrow">4 · Análisis semanal</div><h2>Noticias, sentimiento y datos</h2></div></div>
+{% with c = asset_cards.get('bitcoin'), change = changes.get('bitcoin'), asset_label = "bitcoin" %}{% include "site/_asset_card.html" %}{% endwith %}
+
+<!-- ================= 5. MÉTODO ================= -->
+<div class="section-head" id="metodo"><div><div class="eyebrow">5 · Método</div><h2>Cómo se calcula</h2></div></div>
+<div class="panel small">
+  <ol style="margin-top:0">
+    <li><b>Valoración.</b> Barato si el múltiplo de Mayer es &lt; 1 o el precio está a menos de 1,2 veces la SMA 200 semanas; neutral entre 1 y 1,5; caro entre 1,5 y 2,4; euforia por encima de 2,4.</li>
+    <li><b>Tendencia.</b> Alcista si el cierre está sobre la SMA 50 semanas y esa media sube respecto a hace 4 semanas; si no, bajista.</li>
+    <li><b>Lectura.</b> Se combina valoración y tendencia con la tabla de la sección 1. Comprar en tramos significa repartir la compra en varias semanas o meses para no depender de acertar el suelo.</li>
+    <li><b>Qué esperar.</b> Para cada día desde {{ b.since }} se mide la rentabilidad a 3 y 12 meses y se agrupa por la zona en que estaba ese día.</li>
+    <li><b>Límites.</b> Solo usa el precio (no datos on-chain como MVRV o flujos de ETF). Los ciclos del halving son pocos y el mercado ha cambiado con los ETF; el ciclo puede no repetirse.</li>
+  </ol>
+</div>
+{% endif %}
+{% endblock %}

@@ -369,6 +369,61 @@ class RegimeStrategyResult(BaseModel):
     error: str | None = None
 
 
+class BitcoinZoneStat(BaseModel):
+    """Rentabilidad posterior de bitcoin en los días históricos que estaban en una zona (p. ej. múltiplo de Mayer 0,8-1,0)."""
+
+    label: str
+    current: bool = False
+    days: int = 0
+    median_3m_pct: float | None = None
+    median_12m_pct: float | None = None
+    up_share_12m_pct: float | None = Field(None, description="% de días con rentabilidad a 12 meses positiva")
+    worst_12m_pct: float | None = None
+
+
+class BitcoinChart(BaseModel):
+    """Cierres semanales para el gráfico (escala logarítmica), con la SMA 200 días y la SMA 200 semanas."""
+
+    dates: list[str] = Field(default_factory=list)
+    close: list[float] = Field(default_factory=list)
+    sma200d: list[float | None] = Field(default_factory=list)
+    sma200w: list[float | None] = Field(default_factory=list)
+
+
+class BitcoinCycleResult(BaseModel):
+    """Lectura de ciclo y valoración de bitcoin, calculada por Python solo con el precio. Informativa: no es una estrategia probada."""
+
+    ticker: str = "BTC-USD"
+    last_date: str | None = None
+    price_usd: float | None = None
+    price_eur: float | None = None
+    sma200d: float | None = None
+    sma200w: float | None = None
+    sma50w: float | None = None
+    sma50w_rising: bool | None = None
+    mayer: float | None = Field(None, description="Precio / SMA 200 días")
+    price_to_200w: float | None = None
+    ath: float | None = None
+    ath_date: str | None = None
+    drawdown_pct: float | None = None
+    rsi_weekly: float | None = None
+    halving_date: str | None = None
+    days_since_halving: int | None = None
+    next_halving: str | None = None
+    share_days_below_200w_pct: float | None = Field(None, description="% de días de la historia con el precio bajo la SMA 200 semanas")
+    valuation_zone: Literal["barato", "neutral", "caro", "euforia"] | None = None
+    trend: Literal["alcista", "bajista"] | None = None
+    verdict: str | None = None
+    verdict_kind: Literal["acumular", "acumular_poco_a_poco", "mantener", "esperar", "no_ampliar", "vender_parcial"] | None = None
+    explanation: list[str] = Field(default_factory=list)
+    mayer_zones: list[BitcoinZoneStat] = Field(default_factory=list)
+    drawdown_zones: list[BitcoinZoneStat] = Field(default_factory=list)
+    halving_zones: list[BitcoinZoneStat] = Field(default_factory=list)
+    since: str | None = None
+    chart: BitcoinChart = BitcoinChart()
+    error: str | None = None
+
+
 class FactorRegime(BaseModel):
     """Rentabilidad posterior del activo en los meses en que el factor subía (o bajaba)."""
 

@@ -327,7 +327,7 @@ def vcp_chart(row, title: str) -> Markup:
     for i, d in enumerate(chart.dates):
         if d[:7] != month:
             month = d[:7]
-            if 0 < i < n - 8:
+            if 4 < i < n - 8:
                 out.append(f'<line x1="{xs[i]:.1f}" x2="{xs[i]:.1f}" y1="{height - bottom}" y2="{height - bottom + 4}" class="tc-tick"/>'
                            f'<text x="{xs[i]:.1f}" y="{height - 8}" text-anchor="middle" class="tc-axis">{d[5:7]}/{d[2:4]}</text>')
     out.append(f'<path d="{_path(xs, chart.sma_short, y)}" class="tc-sma"/>')
@@ -346,5 +346,47 @@ def vcp_chart(row, title: str) -> Markup:
         tip = f"{d} · cierre {chart.close[i]:,.2f} · máx. {chart.high[i]:,.2f} · mín. {chart.low[i]:,.2f}"
         out.append(f'<rect x="{xs[i] - step / 2:.1f}" y="{top}" width="{max(step, 1):.2f}" height="{height - top - bottom}" class="tc-hit">'
                    f'<title>{tip}</title></rect>')
+    out.append("</svg>")
+    return Markup("".join(out))
+
+
+def bitcoin_chart(chart, title: str) -> Markup:
+    """Cierre semanal de bitcoin en escala logarítmica con la SMA 200 días y la SMA 200 semanas."""
+    n = len(chart.dates)
+    if n < 2:
+        return Markup('<div class="spark-empty">sin histórico</div>')
+    width, height, left, right, top, bottom = 900, 320, 8, 72, 12, 26
+    values = [v for series in (chart.close, chart.sma200d, chart.sma200w) for v in series if v]
+    lo, hi = math.log10(min(values)) - 0.03, math.log10(max(values)) + 0.03
+    ylog = _scale(lo, hi, top, height - bottom)
+    y = lambda v: ylog(math.log10(v))  # noqa: E731
+    step = (width - left - right) / (n - 1)
+    xs = [left + i * step for i in range(n)]
+    plot_right = width - right
+
+    out = [f'<svg class="tchart" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}"><title>{escape(title)}</title>']
+    ticks = [m * 10 ** e for e in range(math.floor(lo), math.ceil(hi) + 1) for m in (1, 2, 5) if lo <= math.log10(m * 10 ** e) <= hi]
+    for t in ticks:
+        label = f"{t / 1000:,.0f}k" if t >= 1000 else f"{t:,.0f}"
+        out.append(f'<line x1="{left}" x2="{plot_right}" y1="{y(t):.1f}" y2="{y(t):.1f}" class="tc-grid"/>'
+                   f'<text x="{plot_right + 6}" y="{y(t) + 4:.1f}" class="tc-axis">{label} $</text>')
+    year = None
+    for i, d in enumerate(chart.dates):
+        if d[:4] != year:
+            year = d[:4]
+            if 4 < i < n - 8:
+                out.append(f'<line x1="{xs[i]:.1f}" x2="{xs[i]:.1f}" y1="{height - bottom}" y2="{height - bottom + 4}" class="tc-tick"/>'
+                           f'<text x="{xs[i]:.1f}" y="{height - 8}" text-anchor="middle" class="tc-axis">{year}</text>')
+    out.append(f'<path d="{_path(xs, chart.sma200w, y)}" class="tc-sma"/>')
+    out.append(f'<path d="{_path(xs, chart.sma200d, y)}" class="rc-fast"/>')
+    out.append(f'<path d="{_path(xs, chart.close, y)}" class="tc-close"/>')
+    out.append(f'<circle cx="{xs[-1]:.1f}" cy="{y(chart.close[-1]):.1f}" r="4" class="tc-dot"/>')
+    for i, d in enumerate(chart.dates):
+        bits = [f"Semana {d}", f"Cierre {chart.close[i]:,.0f} $"]
+        for lbl, series in (("SMA 200 días", chart.sma200d), ("SMA 200 semanas", chart.sma200w)):
+            if series[i]:
+                bits.append(f"{lbl} {series[i]:,.0f} $ (precio ×{chart.close[i] / series[i]:.2f})")
+        out.append(f'<rect x="{xs[i] - step / 2:.1f}" y="{top}" width="{max(step, 1):.2f}" height="{height - top - bottom}" class="tc-hit">'
+                   f'<title>{" · ".join(bits)}</title></rect>')
     out.append("</svg>")
     return Markup("".join(out))

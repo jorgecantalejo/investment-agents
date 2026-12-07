@@ -70,7 +70,7 @@ def test_pages_render_without_private_amounts(run_record):
 def test_index_without_analysis_and_stale_pages_removed(tmp_path):
     (tmp_path / "informe_2026-11-01.html").write_text("viejo", encoding="utf-8")
     paths = build_site(tmp_path / "runs", TEMPLATES, tmp_path, _gold_strategy(), None)
-    assert sorted(p.name for p in paths) == ["index.html", "oro.html", "sp500.html", "vcp.html"]
+    assert sorted(p.name for p in paths) == ["bitcoin.html", "index.html", "oro.html", "sp500.html", "vcp.html"]
     assert not (tmp_path / "informe_2026-11-01.html").exists() and (tmp_path / ".nojekyll").exists()
     assert "Todavía no hay ningún análisis semanal" in (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "Estudio de factores no disponible" in (tmp_path / "oro.html").read_text(encoding="utf-8")
@@ -84,3 +84,17 @@ def test_build_site_reads_saved_runs(run_record, tmp_path):
     build_site(tmp_path / "runs", TEMPLATES, tmp_path / "site", None, _factors())
     oro = (tmp_path / "site" / "oro.html").read_text(encoding="utf-8")
     assert "Análisis <b>2026-11-16</b>" in oro and "No hay ninguna estrategia de tendencia" in oro
+
+
+def test_bitcoin_page(run_record):
+    import numpy as np
+    import pandas as pd
+    from src.quant.bitcoin import evaluate
+    close = pd.Series(np.concatenate([np.geomspace(1000, 60000, 1500), np.geomspace(60000, 20000, 300)]),
+                      index=pd.date_range("2016-01-01", periods=1800, freq="D"))
+    ctx = site_context(run_record, [run_record], _gold_strategy(), _factors(), "2026-11-16T18:00:00", bitcoin=evaluate(close, 18000))
+    page = render_site(ctx, TEMPLATES)["bitcoin.html"]
+    assert "Acumular poco a poco" in page and "Múltiplo de Mayer" in page and "(hoy)" in page
+    assert 'href="bitcoin.html"' in render_site(ctx, TEMPLATES)["index.html"]
+    empty = render_site(site_context(None, [], None, None, "2026-11-16T18:00:00"), TEMPLATES)["bitcoin.html"]
+    assert "insufficient_data" in empty

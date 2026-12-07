@@ -30,6 +30,7 @@ from src.core.logging_setup import setup_logging
 from src.models import RunRecord
 from src.core.cache import FileCache
 from src.pipeline import Pipeline, RunOptions, build_market_service
+from src.quant.bitcoin import build_bitcoin_cycle
 from src.quant.gold_factors import build_factor_study
 from src.quant.regime_snapshot import build_regime_strategy
 from src.quant.trend_snapshot import build_trend_strategy
@@ -162,7 +163,7 @@ def run_vcp(args: argparse.Namespace, config: AppConfig, settings: Settings, run
 
 
 def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) -> int:
-    """Genera la web: sin LLM ni búsquedas. Recalcula las estrategias (oro, S&P 500) y los factores del oro (pensado para ejecutarse a diario)."""
+    """Genera la web: sin LLM ni búsquedas. Recalcula las estrategias (oro, S&P 500), los factores del oro y el ciclo de bitcoin (pensado para ejecutarse a diario)."""
     service = build_market_service(config, settings, use_cache=not args.no_cache)
     gold = next((n for n, s in config.strategies.items() if s.asset_id == GOLD_ASSET_ID and s.enabled), None)
     strategy = build_trend_strategy(gold, config.strategies[gold], service) if gold else None
@@ -174,9 +175,10 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
     vcp = load_latest(settings.runs_dir) if config.vcp_screen and config.vcp_screen.enabled else None
     # Solo los tickers de la cartera (sin importes): la web es pública
     holdings = Book.open_tickers(settings.data_dir / "cartera.json")
+    bitcoin = build_bitcoin_cycle(service)
     try:
         paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp,
-                           holdings=holdings)
+                           holdings=holdings, bitcoin=bitcoin)
     except ReportError as exc:
         logger.error("%s", exc)
         return EXIT_REPORT
@@ -187,6 +189,7 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
         detail = regime.error or f"{regime.exposure}% (viernes {regime.decision_date}){' · TRASPASO' if regime.changed else ''}" + \
             ("" if regime.week_complete else f" · provisional {regime.provisional_exposure}%")
         print(f"S&P 500 · régimen: {detail}")
+    print(f"Bitcoin · ciclo: {bitcoin.error or f'{bitcoin.verdict} (Mayer {bitcoin.mayer}, {bitcoin.drawdown_pct}% desde máximos)'}")
     if vcp:
         print(f"VCP: screening del {vcp.generated_at[:10]} · {len(vcp.by_status('ruptura', 'cerca_pivote'))} candidatos cerca del pivote o en ruptura")
     if not factors.error:
