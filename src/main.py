@@ -38,6 +38,8 @@ from src.quant.vcp_snapshot import build_vcp_screen, load_latest, save_result, w
 from src.reporting.builder import ACTION_LABELS, TREND_STATE_LABELS, VCP_STATUS_LABELS
 from src.reporting.html import write_report, write_strategy_report
 from src.cartera.book import Book
+from src.cartera.__main__ import open_positions_public
+from src.config.models import VcpScreenConfig
 from src.reporting.site import GOLD_ASSET_ID, SP500_ASSET_ID, build_site
 from src.settings import PROJECT_ROOT, Settings, load_settings
 from src.storage.run_store import RunStore
@@ -175,10 +177,11 @@ def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) ->
     vcp = load_latest(settings.runs_dir) if config.vcp_screen and config.vcp_screen.enabled else None
     # Solo los tickers de la cartera (sin importes): la web es pública
     holdings = Book.open_tickers(settings.data_dir / "cartera.json")
+    portfolio = open_positions_public(settings.data_dir / "cartera.json", config.vcp_screen or VcpScreenConfig())
     bitcoin = build_bitcoin_cycle(service)
     try:
         paths = build_site(settings.runs_dir, settings.templates_dir, args.site, strategy, factors, sp500_regime=regime, vcp=vcp,
-                           holdings=holdings, bitcoin=bitcoin)
+                           holdings=holdings, bitcoin=bitcoin, portfolio=portfolio)
     except ReportError as exc:
         logger.error("%s", exc)
         return EXIT_REPORT

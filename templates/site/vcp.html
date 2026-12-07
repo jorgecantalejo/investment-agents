@@ -47,12 +47,34 @@
   </div>
 </div>
 {% endfor %}
+{# Vigilar: primero las que tienen entrada válida y, dentro de cada grupo, las más cerca del pivote #}
+{% set watch_sorted = (g.watch | selectattr('max_entry') | sort(attribute='pivot_distance_pct', reverse=true) | list)
+                      + (g.watch | rejectattr('max_entry') | sort(attribute='pivot_distance_pct', reverse=true) | list) %}
+{% macro watch_hint(r) %}{% if r.max_entry %}a <b>{{ '%.1f' | format(r.pivot_distance_pct) | replace('.', ',') }} %</b> del pivote{% if r.volume_dryup %} · volumen seco{% endif %}{% if r.contractions %} · base {{ r.contractions | map(attribute='depth_pct') | map('round') | map('int') | join(' → ') }} %{% endif %} · stop −{{ '%.1f' | format(r.risk_pct) | replace('.', ',') }} %{% else %}a {{ '%.1f' | format(r.pivot_distance_pct) | replace('.', ',') }} % del pivote · stop demasiado lejos (−{{ '%.1f' | format(r.risk_pct) | replace('.', ',') }} %): sin entrada{% endif %}{% endmacro %}
 <div class="panel" id="resumen">
   <div class="eyebrow">Resumen</div>
   <table class="data" style="margin-top:6px">
-    <tr><th style="width:9rem">En cartera</th><td>{% if held or not gone %}{{ links(held) }}{% endif %}{% for t in gone %}{{ ' · ' if held or not loop.first else '' }}<b>{{ t }}</b> <span class="small faint">(ya no sale en el screening)</span>{% endfor %}</td></tr>
+    <tr><th style="width:9rem">En cartera</th><td>
+      {% if portfolio %}
+      <table class="data small" style="margin:0">
+        <tr><th>Acción</th><th>Compra</th><th class="num">Va en</th></tr>
+        {% for p in portfolio %}
+        <tr><td>{% if p.ticker in held | map(attribute='ticker') | list %}<a href="#c-{{ p.ticker }}"><b>{{ p.ticker }}</b></a>{% else %}<b>{{ p.ticker }}</b>{% endif %} <span class="muted">{{ p.name }}</span>{% if p.ticker not in held | map(attribute='ticker') | list %} <span class="faint">(ya no sale en el screening)</span>{% endif %}</td>
+          <td class="mono">{{ p.buy_date }}{% if p.sessions %} <span class="faint">· {{ p.sessions }} ses.</span>{% endif %}</td>
+          <td class="num mono">{% if p.r is not none %}<span class="{{ p.r | sign_class }}">{{ ('%+.2f' | format(p.r)) | replace('.', ',') }}R</span>{% else %}<span class="na">—</span>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}{% if held or not gone %}{{ links(held) }}{% endif %}{% for t in gone %}{{ ' · ' if held or not loop.first else '' }}<b>{{ t }}</b> <span class="small faint">(ya no sale en el screening)</span>{% endfor %}{% endif %}
+    </td></tr>
     {% if g.enter %}<tr><th>Entrada posible</th><td>{{ links(g.enter) }}</td></tr>{% endif %}
-    <tr><th>Vigilar</th><td>{{ links(g.watch) }}</td></tr>
+    <tr><th>Vigilar</th><td>
+      {% if watch_sorted %}
+      <ol class="small" style="margin:0; padding-left:1.3rem">
+        {% for r in watch_sorted %}<li><a href="#c-{{ r.ticker }}"><b>{{ r.ticker }}</b></a> <span class="muted">{{ r.name }}</span> — {{ watch_hint(r) }}</li>{% endfor %}
+      </ol>
+      <div class="small faint" style="margin-top:4px">Ordenadas por cercanía a la entrada: le falta cerrar sobre el pivote con volumen ≥ {{ '%.0f' | format(prm.breakout_volume_ratio * 100) }} % de la media.</div>
+      {% else %}<span class="faint">Ninguna</span>{% endif %}
+    </td></tr>
     <tr><th>Esperar</th><td>{{ links(g.wait) }}</td></tr>
   </table>
 </div>

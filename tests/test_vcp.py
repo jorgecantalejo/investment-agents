@@ -324,3 +324,21 @@ def test_max_entry_is_capped_by_extension_and_by_stop_risk():
     assert max_entry(row, cfg) == 103.26  # stop / 0,92 < pivote × 1,05
     assert max_entry(row.model_copy(update={"stop": 99.0}), cfg) == 105.0  # stop muy cerca: manda el 5 % sobre el pivote
     assert max_entry(row.model_copy(update={"stop": 90.0}), cfg) is None  # stop a −10 % desde el pivote: sin entrada
+
+
+def test_summary_lists_portfolio_r_and_sorted_watchlist(tmp_path):
+    from src.reporting.site import build_site
+
+    universe = write_universe(tmp_path, ["VCP,Vcp Corp,EE. UU.,Tech,S&P 500", "BRK,Breakout,Europa,,DAX"])
+    data = {"VCP": vcp_frame(), "BRK": vcp_frame(extra=[(2, 97.5)], breakout_volume=2.0)}
+    res = build_vcp_screen(VcpScreenConfig(universe=str(universe), rs_min_percentile=0), FakeService(data), tmp_path)
+    portfolio = [{"ticker": "BRK", "name": "Breakout", "buy_date": "2030-01-01", "r": 0.42, "last_date": "2030-01-02", "sessions": 1},
+                 {"ticker": "OLD", "name": "Vieja", "buy_date": "2029-12-01", "r": -0.5, "last_date": "2030-01-02", "sessions": 20}]
+    templates = Path(__file__).resolve().parent.parent / "templates"
+    build_site(tmp_path / "runs", templates, tmp_path / "site", None, None, vcp=res, holdings=["BRK", "OLD"], portfolio=portfolio)
+    page = (tmp_path / "site" / "vcp.html").read_text(encoding="utf-8")
+    summary = page[page.index('id="resumen"'):page.index('id="candidatos"')]
+    assert "+0,42R" in summary and "-0,50R" in summary and "2029-12-01" in summary and "ya no sale en el screening" in summary
+    assert "€" not in summary  # sin importes en la web pública
+    watch = summary[summary.index("Vigilar"):]
+    assert 'href="#c-VCP"' in watch and "del pivote" in watch

@@ -183,6 +183,25 @@ def valuate(book: Book, market: Market) -> list[Valuation]:
     return out
 
 
+def open_positions_public(path: Path, cfg: VcpScreenConfig) -> list[dict]:
+    """Posiciones reales abiertas para la web pública: solo ticker, fecha de compra y R (sin precios ni importes)."""
+    book = load_book(path)
+    real = Book(positions=[p for p in book.positions if p.kind == "real" and not p.sells_all()])
+    if not real.positions:
+        return []
+    try:
+        vals = valuate(real, Market(cfg))
+    except Exception as exc:  # la web no debe caerse por la cartera
+        logging.getLogger(__name__).warning("Cartera sin valorar para la web: %s", exc)
+        vals = [Valuation(position=p, fills=[], stop=p.stop, shares_open=p.buy.shares, error=str(exc)) for p in real.positions]
+    out = []
+    for v in vals:
+        p = v.position
+        out.append({"ticker": p.ticker, "name": p.name, "buy_date": p.buy.date, "r": None if v.error else round(v.r_multiple, 2),
+                    "last_date": v.last_date, "sessions": v.sessions})
+    return sorted(out, key=lambda x: x["buy_date"])
+
+
 def print_report(vals: list[Valuation]) -> None:
     if not vals:
         print("La cartera está vacía. Registra una compra con: python -m src.cartera comprar TICKER EUROS")

@@ -97,7 +97,7 @@ def changes_vs_previous(latest: RunRecord, records: list[RunRecord]) -> tuple[di
 def site_context(latest: RunRecord | None, records: list[RunRecord], gold_strategy: TrendStrategyResult | None,
                  factors: FactorStudy | None, generated_at: str, sp500_regime: RegimeStrategyResult | None = None,
                  vcp: VcpScreenResult | None = None, holdings: list[str] | None = None,
-                 bitcoin: BitcoinCycleResult | None = None) -> dict[str, Any]:
+                 bitcoin: BitcoinCycleResult | None = None, portfolio: list[dict] | None = None) -> dict[str, Any]:
     """Contexto común de las páginas. Reutiliza el del informe pero sin capital ni importes."""
     ctx: dict[str, Any] = {"run": None, "date": None, "cards": [], "macro": None, "supervisor": None, "indicators": {},
                            "best": [], "avoid": [], "macro_sources": [], "source_map": {}, "currency": "EUR"}
@@ -109,7 +109,8 @@ def site_context(latest: RunRecord | None, records: list[RunRecord], gold_strate
     asset_cards = {c["snapshot"].asset_id: c for c in ctx["cards"]}
     ctx.update(changes=changes, previous_date=previous_date, pages=PAGES, nav=NAV, generated_at=generated_at, asset_cards=asset_cards,
                gold_card=asset_cards.get(GOLD_ASSET_ID), change=changes.get(GOLD_ASSET_ID), gold_strategy=gold_strategy, factors=factors,
-               sp500_regime=sp500_regime, vcp=vcp, holdings=holdings or [], bitcoin=bitcoin)
+               sp500_regime=sp500_regime, vcp=vcp, holdings=holdings or [], bitcoin=bitcoin,
+               portfolio=portfolio or [])
     return ctx
 
 
@@ -144,11 +145,11 @@ def write_site(pages: dict[str, str], out_dir: Path) -> list[Path]:
 def build_site(runs_dir: Path, templates_dir: Path, out_dir: Path, gold_strategy: TrendStrategyResult | None,
                factors: FactorStudy | None, now: datetime | None = None, sp500_regime: RegimeStrategyResult | None = None,
                vcp: VcpScreenResult | None = None, holdings: list[str] | None = None,
-               bitcoin: BitcoinCycleResult | None = None) -> list[Path]:
+               bitcoin: BitcoinCycleResult | None = None, portfolio: list[dict] | None = None) -> list[Path]:
     records = load_runs(runs_dir)
     latest = pick_latest(records)
     if latest is None:
         logger.warning("No hay ningún análisis semanal completo en %s: la portada saldrá sin análisis", runs_dir)
     generated_at = (now or datetime.now()).isoformat(timespec="seconds")
-    ctx = site_context(latest, records, gold_strategy, factors, generated_at, sp500_regime, vcp, holdings, bitcoin)
+    ctx = site_context(latest, records, gold_strategy, factors, generated_at, sp500_regime, vcp, holdings, bitcoin, portfolio)
     return write_site(render_site(ctx, templates_dir), out_dir)
