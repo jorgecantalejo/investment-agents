@@ -510,8 +510,8 @@
     <table class="data">
       <tr><th>Regla que genera la señal</th><td>Filtro: cierre &gt; SMA200. Entrada: cierre &gt; máximo de las 20 sesiones previas. Stop inicial: entrada − 2×ATR20. Salida: cierre ≤ stop o cierre &lt; mínimo de las 10 sesiones previas. Señales al cierre; ejecución en la apertura siguiente.</td></tr>
       <tr><th>Datos utilizados</th><td class="small">PPFB.DE · yfinance · velas diarias OHLC ajustadas · 2021-07-16 → 2026-12-08 (1376 sesiones)</td></tr>
-      <tr><th>Huella de los datos (SHA-256)</th><td class="mono small" style="word-break:break-all">950ed078f96c871c1fbdf603b16e70d5f940963e73bdd33b2ffeea7dc76f8e74</td></tr>
-      <tr><th>Fecha de generación</th><td class="mono small">2026-12-08T20:49:40+01:00</td></tr>
+      <tr><th>Huella de los datos (SHA-256)</th><td class="mono small" style="word-break:break-all">df8498ca6b2b23939fd51ee68ee1c7bb6ee35aa93899b5dd20439abc1dc1dffd</td></tr>
+      <tr><th>Fecha de generación</th><td class="mono small">2026-12-08T22:07:58+01:00</td></tr>
     </table>
   </details>
   <p class="small faint" style="margin:10px 0 0">Experimental y teórica: la posición se reconstruye aplicando las reglas al histórico, no refleja tu cartera real. No ejecuta órdenes ni es asesoramiento financiero.</p>
@@ -693,7 +693,7 @@
 </div>
 <details class="panel" style="margin-top:12px"><summary>Cómo se calcula y limitaciones</summary>
   <ul class="small"><li>Cada fin de mes se mira si el factor subió o bajó en los 3 meses anteriores y qué hizo el oro en EUR el mes y el trimestre siguientes. Las variaciones muy pequeñas (banda plana) no cuentan en ningún régimen.</li><li>«Favorece» o «perjudica» compara la rentabilidad media a 3 meses del régimen actual con la del contrario. Hace falta una diferencia de al menos 1 pp, 24 meses en cada régimen y una solidez |t| ≥ 1.5; si no, «sin efecto claro».</li><li>La solidez (t) divide la diferencia de medias por su error estándar contando un tercio de los meses, porque las ventanas de 3 meses se solapan. |t| &lt; 1,5: puede ser ruido; 1,5-2: indicio; &gt; 2: diferencia consistente.</li><li>La correlación usa variaciones semanales de las últimas 52 semanas (no se calcula en datos mensuales).</li><li>Es estadística descriptiva del pasado, no una relación causal ni una previsión. No altera las señales de la estrategia.</li></ul>
-  <p class="small faint" style="margin:0">Precio del oro: Oro en EUR (futuro COMEX GC=F ÷ EUR/USD), equivalente a PPFB.DE. Generado 2026-12-08T20:49:40.</p>
+  <p class="small faint" style="margin:0">Precio del oro: Oro en EUR (futuro COMEX GC=F ÷ EUR/USD), equivalente a PPFB.DE. Generado 2026-12-08T22:07:58.</p>
 </details>
 
 <div class="panel disclaimer" style="margin-top:24px">
@@ -702,7 +702,7 @@
   tolerancia al riesgo de nadie. Los datos pueden contener errores o retrasos y los análisis de IA pueden equivocarse.
   Las rentabilidades pasadas no garantizan rentabilidades futuras.
 </div>
-<footer>Generado 2026-12-08T20:49:47 · análisis 20261207-183444-d27699-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
+<footer>Generado 2026-12-08T22:07:59 · análisis 20261207-183444-d27699-semanal · datos: Yahoo Finance, FRED, CNN, alternative.me, multpl.com</footer>
 </main>
 </body>
 </html>
