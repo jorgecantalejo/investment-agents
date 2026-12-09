@@ -7,3 +7,4 @@ reports/
 logs/
 data/
 config.yaml
+.claude/settings.local.json
