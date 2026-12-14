@@ -40,8 +40,7 @@ puede ser el pico del ciclo) y divisa contable distinta de la de cotización.
 ## Evaluación de la fase pequeña (3 semanas desde 2026-12-14)
 
 Pasa a la fase 2 si cada semana hay candidatas con datos correctos, el crítico descarta con motivos verificables, las fichas
-aportan algo más que un resumen rápido y cada ejecución tarda menos de ~30 min. Las aprobadas se registran como compra
-simulada (`python -m src.cartera comprar`) y las vetadas aparte, como grupo de control.
+aportan algo más que un resumen rápido y cada ejecución tarda menos de ~30 min.
 
 ## Agentes (skill `/valor`, src/valor_fichas.py)
 
