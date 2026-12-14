@@ -251,6 +251,19 @@ def write_csv(result: ValorScreen, path: Path) -> Path:
     return path
 
 
+def load_latest(runs_dir: Path) -> dict | None:
+    """Último screening completo guardado (sin error y del universo entero), como dict."""
+    for path in sorted(runs_dir.glob(f"{FILE_PREFIX}*.json"), reverse=True):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            logger.warning("No se pudo leer %s: %s", path.name, exc)
+            continue
+        if not data.get("error") and not data.get("partial"):
+            return data
+    return None
+
+
 def save_result(result: ValorScreen, runs_dir: Path, run_id: str) -> Path:
     runs_dir.mkdir(parents=True, exist_ok=True)
     path = runs_dir / f"{FILE_PREFIX}{run_id}.json"
