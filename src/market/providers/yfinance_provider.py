@@ -119,6 +119,17 @@ class YFinanceProvider:
                     frames[ticker] = ohlcv
         return frames, errors
 
+    FUNDAMENTAL_KEYS = ("sector", "industry", "forwardPE", "trailingPE", "enterpriseToEbitda", "freeCashflow", "ebitda",
+                        "totalDebt", "totalCash", "marketCap", "financialCurrency")
+
+    def get_fundamentals(self, ticker: str) -> dict:
+        """Campos de `info` para el screening de valor (sin validar: pueden faltar o venir a 0). Lanza NetworkError si falla."""
+        try:
+            info = retry_call(lambda: yf.Ticker(ticker).info or {}, retry_on=_TRANSIENT, attempts=2, label=f"yfinance info {ticker}")
+        except Exception as exc:
+            raise NetworkError(f"Sin fundamentales de {ticker}: {exc}") from exc
+        return {k: info.get(k) for k in self.FUNDAMENTAL_KEYS}
+
     def get_valuation(self, ticker: str) -> ValuationMetrics:
         try:
             info = retry_call(lambda: yf.Ticker(ticker).info or {}, retry_on=_TRANSIENT, attempts=2, label=f"yfinance info {ticker}")

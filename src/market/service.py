@@ -160,6 +160,22 @@ class MarketDataService:
         converted.name = f"{ticker}@{target_ccy}"
         return PriceResult(converted, from_stale_cache=base.from_stale_cache or fx.from_stale_cache)
 
+    def get_fundamentals(self, ticker: str) -> dict:
+        """Fundamentales en bruto para el screening de valor, con caché. Lanza MarketDataError si no hay ni caché."""
+        key = f"fundamentals:{self.fundamentals.name}:{ticker}"
+        cached = self.fundamentals_cache.get(key)
+        if cached:
+            return cached
+        try:
+            data = self.fundamentals.get_fundamentals(ticker)  # type: ignore[attr-defined]
+        except MarketDataError:
+            stale = self.fundamentals_cache.get(key, allow_stale=True)
+            if stale:
+                return stale
+            raise
+        self.fundamentals_cache.set(key, data)
+        return data
+
     def get_valuation(self, ticker: str) -> ValuationMetrics:
         key = f"valuation:{self.fundamentals.name}:{ticker}"
         cached = self.fundamentals_cache.get(key)

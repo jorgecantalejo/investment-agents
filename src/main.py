@@ -10,6 +10,7 @@ Ejemplos:
   python -m src.main --site                       # web pública en docs/ (último análisis + oro recalculado)
   python -m src.main --vcp                        # screening VCP del universo -> reports/vcp_AAAA-MM-DD.csv
   python -m src.main --vcp --tickers NVDA,SAP.DE  # prueba con pocos tickers (no se publica en la web)
+  python -m src.main --valor                      # screening de valor (energía y materias primas) -> reports/valor_AAAA-MM-DD.csv
 """
 
 from __future__ import annotations
@@ -34,6 +35,9 @@ from src.quant.bitcoin import build_bitcoin_cycle
 from src.quant.gold_factors import build_factor_study
 from src.quant.regime_snapshot import build_regime_strategy
 from src.quant.trend_snapshot import build_trend_strategy
+from src.quant.valor import build_valor_screen
+from src.quant.valor import save_result as save_valor
+from src.quant.valor import write_csv as write_valor_csv
 from src.quant.vcp_snapshot import build_vcp_screen, load_latest, save_result, write_csv
 from src.reporting.builder import ACTION_LABELS, TREND_STATE_LABELS, VCP_STATUS_LABELS
 from src.reporting.html import write_report, write_strategy_report
@@ -71,7 +75,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--site", type=Path, nargs="?", const=PROJECT_ROOT / "docs", metavar="DIR",
                         help="Generar la web pública (por defecto en docs/): último análisis semanal + estrategia y factores del oro recalculados")
     parser.add_argument("--vcp", action="store_true", help="Screening VCP (Minervini) del universo de vcp_screen: CSV en reports/ y JSON para la web")
-    parser.add_argument("--tickers", help="Con --vcp: solo estos tickers del universo, separados por comas (prueba; no se publica)")
+    parser.add_argument("--valor", action="store_true",
+                        help="Screening de valor (energía y materias primas del universo VCP): CSV en reports/ y JSON para los agentes")
+    parser.add_argument("--tickers", help="Con --vcp o --valor: solo estos tickers del universo, separados por comas (prueba; no se publica)")
     parser.add_argument("--list-profiles", action="store_true", help="Listar perfiles configurados y salir")
     parser.add_argument("--validate-config", action="store_true", help="Validar la configuración y salir")
     parser.add_argument("--history", type=int, nargs="?", const=20, metavar="N", help="Mostrar las últimas N decisiones guardadas")
@@ -164,6 +170,33 @@ def run_vcp(args: argparse.Namespace, config: AppConfig, settings: Settings, run
     return EXIT_DEGRADED if result.counts.get("sin_datos", 0) == result.universe_size else EXIT_OK
 
 
+def run_valor(args: argparse.Namespace, config: AppConfig, settings: Settings, run_id: str) -> int:
+    """Screening de valor: primer filtro del sistema multiagente. CSV con todas las filas y JSON con el resultado."""
+    tickers = [t.strip() for t in args.tickers.split(",") if t.strip()] if args.tickers else None
+    service = build_market_service(config, settings, use_cache=not args.no_cache)
+    vcp = config.vcp_screen or VcpScreenConfig()
+    result = build_valor_screen(service, PROJECT_ROOT, vcp.universe, tickers=tickers)
+    json_path = save_valor(result, settings.runs_dir, run_id)
+    if result.error:
+        logger.error("Screening de valor: %s", result.error)
+        return EXIT_DEGRADED
+    directory = args.output_dir or (PROJECT_ROOT / config.report.output_dir)
+    csv_path = write_valor_csv(result, directory / f"valor_{result.generated_at[:10]}{'_prueba' if tickers else ''}.csv")
+    print(f"\nScreening de valor: {csv_path}\nResultado: {json_path}")
+    counts = {s: sum(r.status == s for r in result.rows) for s in ("candidata", "vigilar", "descartada", "fuera_sector", "sin_datos")}
+    print(f"{result.universe_size} acciones preseleccionadas · " + " · ".join(f"{s} {n}" for s, n in counts.items() if n))
+    for sector, m in result.sector_medians.items():
+        print(f"  Mediana {sector}: PER {m['per'] or '—'} · EV/EBITDA {m['ev_ebitda'] or '—'} ({m['empresas']} empresas)")
+    for r in result.top():
+        print(f"  {r.ticker:<10}{r.name[:26]:<28}descuento {r.score:+.0f}% · PER {r.pe} ({r.pe_kind}) · EV/EBITDA {r.ev_ebitda} · "
+              f"deuda/EBITDA {r.net_debt_ebitda} · {r.above_sma_pct:+.1f}% sobre SMA50")
+        for w in r.warnings:
+            print(f"{'':12}⚠ {w}")
+    if result.watchlist():
+        print("Vigilar (baratas y sanas, pero bajo la SMA50): " + ", ".join(f"{r.ticker} ({r.above_sma_pct:+.0f}%)" for r in result.watchlist()))
+    return EXIT_DEGRADED if counts["sin_datos"] == result.universe_size else EXIT_OK
+
+
 def run_site(args: argparse.Namespace, config: AppConfig, settings: Settings) -> int:
     """Genera la web: sin LLM ni búsquedas. Recalcula las estrategias (oro, S&P 500), los factores del oro y el ciclo de bitcoin (pensado para ejecutarse a diario)."""
     service = build_market_service(config, settings, use_cache=not args.no_cache)
@@ -239,6 +272,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_strategies(args, config, settings, run_id)
     if args.vcp:
         return run_vcp(args, config, settings, run_id)
+    if args.valor:
+        return run_valor(args, config, settings, run_id)
     if args.site:
         return run_site(args, config, settings)
 
