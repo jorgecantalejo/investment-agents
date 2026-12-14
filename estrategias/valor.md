@@ -43,5 +43,26 @@ Pasa a la fase 2 si cada semana hay candidatas con datos correctos, el crítico 
 aportan algo más que un resumen rápido y cada ejecución tarda menos de ~30 min. Las aprobadas se registran como compra
 simulada (`python -m src.cartera comprar`) y las vetadas aparte, como grupo de control.
 
-Primera ejecución (2026-12-14): 70 preseleccionadas, 55 del sector, **1 candidata** (Buzzi, BZU.MI) y 15 en vigilancia:
+## Agentes (skill `/valor`, src/valor_fichas.py)
+
+```
+python -m src.valor_fichas preparar [--vigilar 2]   # peticiones en data/valor/AAAA-MM-DD/requests
+python -m src.valor_fichas estado DIR               # valida las respuestas JSON
+python -m src.valor_fichas cerrar DIR               # fichas.md y alta en data/valor_registro.csv
+python -m src.valor_fichas seguimiento              # aprobadas y vetadas frente a IWDA desde su fecha
+```
+
+Se analizan las candidatas (hasta 5) y las 2 primeras en vigilancia. Investigador y crítico son subagentes con como
+mucho 6 búsquedas cada uno; el investigador contrasta PER y deuda con otra fuente. El crítico no puede aprobar con una
+objeción de gravedad alta. Las aprobadas **no** van a `cartera` (sus stops son los del VCP, para operaciones de semanas):
+aprobadas y vetadas quedan en el registro con su precio y el de IWDA, y las vetadas sirven de grupo de control.
+
+## Diario
+
+**Semana 1 (2026-12-14).** Primera ejecución: 70 preseleccionadas, 55 del sector, **1 candidata** (Buzzi, BZU.MI) y 15 en vigilancia:
 energía y materiales llevaban semanas corrigiendo (42 de 55 bajo la SMA50).
+
+Agentes: Buzzi → vigilar (caja neta ~1.100 M€ y recompras, pero beneficio a la baja en EE. UU.; esperar la guía de 2027,
+marzo); Repsol y LyondellBasell → descartar (beneficio de pico de ciclo). Cinco datos de Yahoo no coincidían con otra
+fuente (>15 %). **Lección:** el PER esperado de Yahoo en cíclicas extrapola el pico (LYB 7,4 frente a 11-12 con el
+consenso actual); candidata a mejora del filtro si se repite en las semanas 2 y 3. Coste: ~60k tokens y ~1 min por agente.
