@@ -7,6 +7,11 @@ una sola vez por empresa y ruptura. No guarda el screening: la web sigue usando 
   python -m src.alertas --mercado Europa --enviar
   python -m src.alertas --mercado "EE. UU." --enviar
 
+Avisos de nivel y recordatorios (privados, en data/alertas_niveles.json; se revisan con Europa o sin --mercado):
+  [{"ticker": "IUSQ.DE", "nombre": "IUSQ", "precio": 100, "nota": "Adelantar 2 tramos"},
+   {"fecha": "2027-01-15", "nombre": "Primer tramo", "nota": "Invertir 2.500 €"}]
+  Cada aviso se manda una sola vez: el de precio cuando el mínimo del día toca el nivel; el de fecha desde ese día.
+
 Email por SMTP (Gmail / Google Workspace con contraseña de aplicación), en .env:
   ALERT_SMTP_USER, ALERT_SMTP_PASSWORD, ALERT_TO (opcional: ALERT_SMTP_HOST, ALERT_SMTP_PORT)
 """
@@ -19,7 +24,7 @@ import logging
 import os
 import smtplib
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -69,6 +74,67 @@ def describe(res: VcpScreenResult, r: VcpCandidate, estimated: bool) -> str:
     ])
 
 
+def level_key(item: dict) -> str:
+    return f"nivel|{item['ticker']}|{item['precio']}" if "precio" in item else f"fecha|{item['fecha']}|{item['nombre']}"
+
+
+def due_levels(items: list[dict], lows: dict[str, float], today: date, sent: set[str]) -> list[dict]:
+    """Avisos por mandar: precio con el mínimo del día en el nivel o por debajo, o fecha ya cumplida; sin repetir."""
+    due = []
+    for item in items:
+        if level_key(item) in sent:
+            continue
+        if "precio" in item:
+            low = lows.get(item["ticker"])
+            if low is not None and low <= item["precio"]:
+                due.append({**item, "minimo": low})
+        elif date.fromisoformat(item["fecha"]) <= today:
+            due.append(item)
+    return due
+
+
+def describe_level(item: dict) -> str:
+    if "precio" in item:
+        head = f"{item['nombre']} ({item['ticker']}) ha tocado {_fmt(item['precio'])} · mínimo de hoy {_fmt(item['minimo'])}"
+    else:
+        head = f"Recordatorio {item['fecha']}: {item['nombre']}"
+    return f"{head}\n  {item.get('nota', '')}".rstrip()
+
+
+def day_lows(tickers: list[str]) -> dict[str, float]:
+    import yfinance as yf
+
+    lows = {}
+    for t in tickers:
+        try:
+            hist = yf.Ticker(t).history(period="5d")
+            if not hist.empty:
+                lows[t] = float(hist["Low"].iloc[-1])
+        except Exception as exc:  # noqa: BLE001 - un fallo de datos no debe tumbar las alertas VCP
+            logger.warning("Sin precio de %s: %s", t, exc)
+    return lows
+
+
+def check_levels(data_dir: Path, enviar: bool, today: date) -> None:
+    path = data_dir / "alertas_niveles.json"
+    if not path.exists():
+        return
+    items = json.loads(path.read_text(encoding="utf-8"))
+    sent_path = data_dir / "alertas_enviadas.json"
+    sent = set(json.loads(sent_path.read_text(encoding="utf-8"))) if sent_path.exists() else set()
+    lows = day_lows(sorted({i["ticker"] for i in items if "precio" in i and level_key(i) not in sent}))
+    due = due_levels(items, lows, today, sent)
+    if not due:
+        print(f"{today} · niveles: nada que avisar" + "".join(f" · {t} mínimo {_fmt(v)}" for t, v in lows.items()))
+        return
+    body = "\n\n".join(describe_level(i) for i in due)
+    print(f"{today} · niveles:\n{body}")
+    if enviar:
+        send_email(f"Aviso de inversión: {', '.join(i['nombre'] for i in due)}", body)
+        sent_path.write_text(json.dumps(sorted(sent | {level_key(i) for i in due}), indent=1), encoding="utf-8")
+        print("Email de niveles enviado")
+
+
 def send_email(subject: str, body: str) -> None:
     user, password = os.getenv("ALERT_SMTP_USER"), os.getenv("ALERT_SMTP_PASSWORD")
     if not user or not password:
@@ -94,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
         send_email("Alertas VCP: prueba", "Si lees esto, el envío de alertas funciona.")
         print("Email de prueba enviado")
         return 0
+    if args.mercado in (None, "Europa"):
+        check_levels(settings.data_dir, args.enviar, date.today())
     config = load_config(PROJECT_ROOT / "config.yaml")
     cfg = config.vcp_screen
     if args.mercado and args.mercado not in cfg.markets:

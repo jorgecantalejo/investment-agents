@@ -38,3 +38,18 @@ def test_opportunities_skip_holdings_other_markets_and_non_entries():
     assert [r.ticker for r in found] == ["AAA"]
     text = describe(res, found[0], estimated=True)
     assert "160 %" in text and "estimado" in text and "≈ 81,20 €" in text and "#c-AAA" in text
+
+
+def test_due_levels_price_touch_date_and_no_repeat():
+    from datetime import date
+
+    from src.alertas import describe_level, due_levels, level_key
+
+    items = [{"ticker": "IUSQ.DE", "nombre": "IUSQ", "precio": 104, "nota": "Tramo"},
+             {"ticker": "IUSQ.DE", "nombre": "IUSQ", "precio": 100},
+             {"fecha": "2027-01-15", "nombre": "Primer tramo"}]
+    assert [i.get("precio") for i in due_levels(items, {"IUSQ.DE": 103.5}, date(2027, 1, 14), set())] == [104]
+    due = due_levels(items, {"IUSQ.DE": 110}, date(2027, 1, 15), set())
+    assert [i["nombre"] for i in due] == ["Primer tramo"]
+    assert due_levels(items, {"IUSQ.DE": 99}, date(2027, 1, 20), {level_key(i) for i in items}) == []
+    assert "103,50" in describe_level({**items[0], "minimo": 103.5})
