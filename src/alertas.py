@@ -7,7 +7,8 @@ una sola vez por empresa y ruptura. No guarda el screening: la web sigue usando 
   python -m src.alertas --mercado Europa --enviar
   python -m src.alertas --mercado "EE. UU." --enviar
 
-Avisos de nivel y recordatorios (privados, en data/alertas_niveles.json; se revisan con Europa o sin --mercado):
+Avisos de nivel y recordatorios (privados, en data/alertas_niveles.json; los manda publish_site.sh cada mañana
+con --solo-niveles --enviar, porque a las 17:00 el equipo suele estar suspendido):
   [{"ticker": "IUSQ.DE", "nombre": "IUSQ", "precio": 100, "nota": "Adelantar 2 tramos"},
    {"fecha": "2027-01-15", "nombre": "Primer tramo", "nota": "Invertir 2.500 €"}]
   Cada aviso se manda una sola vez: el de precio cuando el mínimo del día toca el nivel; el de fecha desde ese día.
@@ -107,7 +108,7 @@ def day_lows(tickers: list[str]) -> dict[str, float]:
     lows = {}
     for t in tickers:
         try:
-            hist = yf.Ticker(t).history(period="5d")
+            hist = yf.Ticker(t).history(period="5d").dropna(subset=["Low"])  # antes de la apertura, la fila de hoy viene vacía
             if not hist.empty:
                 lows[t] = float(hist["Low"].iloc[-1])
         except Exception as exc:  # noqa: BLE001 - un fallo de datos no debe tumbar las alertas VCP
@@ -152,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mercado", help="Solo este mercado («Europa» o «EE. UU.»); por defecto, todos")
     parser.add_argument("--enviar", action="store_true", help="Mandar el email (y recordar lo avisado)")
+    parser.add_argument("--solo-niveles", action="store_true", help="Revisar solo los avisos de nivel y recordatorios")
     parser.add_argument("--prueba-email", action="store_true", help="Mandar un email de prueba y salir")
     args = parser.parse_args(argv)
     settings = load_settings()
@@ -160,8 +162,9 @@ def main(argv: list[str] | None = None) -> int:
         send_email("Alertas VCP: prueba", "Si lees esto, el envío de alertas funciona.")
         print("Email de prueba enviado")
         return 0
-    if args.mercado in (None, "Europa"):
+    if args.solo_niveles:
         check_levels(settings.data_dir, args.enviar, date.today())
+        return 0
     config = load_config(PROJECT_ROOT / "config.yaml")
     cfg = config.vcp_screen
     if args.mercado and args.mercado not in cfg.markets:

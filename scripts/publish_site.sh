@@ -11,6 +11,8 @@ cd "$PROJECT_DIR"
 "$PROJECT_DIR/.venv/bin/python" -m src.main --site
 # Cartera de seguimiento (privada: data/ y reports/ no se suben)
 "$PROJECT_DIR/.venv/bin/python" -m src.cartera || echo "Cartera con errores: revisa python -m src.cartera"
+# Avisos de nivel y recordatorios por email (privados: data/alertas_niveles.json)
+"$PROJECT_DIR/.venv/bin/python" -m src.alertas --solo-niveles --enviar || echo "Avisos de nivel con errores: revisa python -m src.alertas --solo-niveles"
 git add docs
 if git diff --cached --quiet -- docs; then
   echo "Sin cambios en docs/: nada que publicar"
